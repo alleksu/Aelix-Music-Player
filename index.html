@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aura Music - an offline-first personal music player.">
+  <title>Aura Music</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Aura</span>
+          <span class="brand-sub">Music</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <p class="nav-label">Menu</p>
+        <button class="nav-item active" data-view="home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" data-view="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z" fill="currentColor"/></svg>
+          <span>Search</span>
+        </button>
+        <button class="nav-item" data-view="library">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4V5zm6 3h4v11h-4V8zm6-5h4v16h-4V3z" fill="currentColor"/></svg>
+          <span>Library</span>
+        </button>
+        <button class="nav-item" data-view="favorites">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.3 3.8 13a5.5 5.5 0 1 1 7.8-7.8l.4.4.4-.4a5.5 5.5 0 1 1 7.8 7.8L12 21.3z" fill="currentColor"/></svg>
+          <span>Favorites</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-head">
+          <p class="nav-label">Playlists</p>
+          <button class="icon-btn small" id="new-playlist-btn" title="Create playlist" aria-label="Create playlist">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <ul class="playlist-list" id="playlist-list" aria-label="Playlists"></ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="import-btn" id="import-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.2l3.3-3.3 1.4 1.4L12 16l-4.7-4.7 1.4-1.4 3.3 3.3V3h2zM5 19h14v2H5v-2z" fill="currentColor"/></svg>
+          <span>Import music</span>
+        </button>
+        <input type="file" id="file-input" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>
+        <input type="file" id="cover-input" accept="image/*" hidden>
+        <p class="storage-note" id="storage-note">Your music stays on this device.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v2H4V7zm0 8h16v2H4v-2zm0-4h16v2H4v-2z" fill="currentColor"/></svg>
+          </button>
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="search-icon"><path d="M10 4a6 6 0 1 0 3.7 10.7l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z" fill="currentColor"/></svg>
+            <input type="search" id="search-input" class="search-input" placeholder="Search by title, artist, or album" aria-label="Search library">
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="now-pill" id="now-pill">
+            <span class="dot"></span>
+            <span id="now-pill-text">Ready to play</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content" id="content">
+        <section class="view active" id="view-home">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow">Your personal space</p>
+              <h1>Feel the <span class="accent">aura</span> of every track.</h1>
+              <p class="hero-sub">Import your music, build playlists, and listen offline in a calm, artwork-focused player.</p>
+              <div class="hero-actions">
+                <button class="btn-primary" id="hero-import-btn">Import music</button>
+                <button class="btn-secondary" id="hero-play-btn">Play something</button>
+              </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="hero-disc">
+                <div class="hero-disc-inner"></div>
+              </div>
+              <div class="hero-card">
+                <p class="hero-card-label">Now playing</p>
+                <p class="hero-card-title" id="hero-now-title">Nothing yet</p>
+                <p class="hero-card-artist" id="hero-now-artist">Import a track to begin</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="block-head">
+              <div>
+                <p class="eyebrow">Jump back in</p>
+                <h2>Recently played</h2>
+              </div>
+            </div>
+            <div class="recent-grid" id="recent-grid">
+              <div class="empty-card compact">
+                <p>No listening history yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="block-head">
+              <div>
+                <p class="eyebrow">Your collection</p>
+                <h2>All tracks</h2>
+              </div>
+              <p class="track-count" id="track-count">0 tracks</p>
+            </div>
+            <div class="track-table-wrap">
+              <table class="track-table">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th class="col-title">Title</th>
+                    <th class="col-artist">Artist</th>
+                    <th class="col-album">Album</th>
+                    <th class="col-duration">Time</th>
+                    <th class="col-actions"></th>
+                  </tr>
+                </thead>
+                <tbody id="track-list-body">
+                </tbody>
+              </table>
+              <div class="empty-state" id="empty-library">
+                <div class="empty-art" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9zm0 2a7 7 0 1 1-7 7 7 7 0 0 1 7-7zm0 4.5A2.5 2.5 0 1 0 14.5 12 2.5 2.5 0 0 0 12 9.5zm0 1.5a1 1 0 1 1-1 1 1 1 0 0 1 1-1z" fill="currentColor"/></svg>
+                </div>
+                <h3>Your library is empty</h3>
+                <p>Import MP3 or other audio files from your device. They stay local and private.</p>
+                <button class="btn-primary" id="empty-import-btn">Import music</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-search">
+          <div class="section-block">
+            <div class="block-head">
+              <div>
+                <p class="eyebrow">Find a song</p>
+                <h2>Search</h2>
+              </div>
+            </div>
+            <p class="muted" id="search-summary">Type in the search bar to filter your library by title, artist, or album.</p>
+            <div class="track-table-wrap">
+              <table class="track-table">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th class="col-title">Title</th>
+                    <th class="col-artist">Artist</th>
+                    <th class="col-album">Album</th>
+                    <th class="col-duration">Time</th>
+                    <th class="col-actions"></th>
+                  </tr>
+                </thead>
+                <tbody id="search-results-body"></tbody>
+              </table>
+              <div class="empty-state small" id="search-empty">
+                <h3>No matches</h3>
+                <p>Try a different title, artist, or album name.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-library">
+          <div class="section-block">
+            <div class="block-head">
+              <div>
+                <p class="eyebrow">Browse</p>
+                <h2>Your library</h2>
+              </div>
+              <p class="track-count" id="library-count">0 tracks</p>
+            </div>
+            <div class="album-grid" id="album-grid"></div>
+            <div class="empty-state small" id="library-empty">
+              <h3>Nothing here yet</h3>
+              <p>Imported tracks will appear here as album cards.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-favorites">
+          <div class="section-block">
+            <div class="block-head">
+              <div>
+                <p class="eyebrow">Loved</p>
+                <h2>Favorites</h2>
+              </div>
+              <p class="track-count" id="favorites-count">0 tracks</p>
+            </div>
+            <div class="track-table-wrap">
+              <table class="track-table">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th class="col-title">Title</th>
+                    <th class="col-artist">Artist</th>
+                    <th class="col-album">Album</th>
+                    <th class="col-duration">Time</th>
+                    <th class="col-actions"></th>
+                  </tr>
+                </thead>
+                <tbody id="favorites-body"></tbody>
+              </table>
+              <div class="empty-state small" id="favorites-empty">
+                <h3>No favorites yet</h3>
+                <p>Tap the heart on any track to keep it close.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-playlist">
+          <div class="section-block">
+            <div class="block-head playlist-head">
+              <div>
+                <p class="eyebrow">Playlist</p>
+                <h2 id="playlist-title">Playlist</h2>
+                <p class="muted" id="playlist-meta">0 tracks</p>
+              </div>
+              <div class="playlist-actions">
+                <button class="btn-secondary small-btn" id="rename-playlist-btn">Rename</button>
+                <button class="btn-danger small-btn" id="delete-playlist-btn">Delete</button>
+              </div>
+            </div>
+            <div class="track-table-wrap">
+              <table class="track-table">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th class="col-title">Title</th>
+                    <th class="col-artist">Artist</th>
+                    <th class="col-album">Album</th>
+                    <th class="col-duration">Time</th>
+                    <th class="col-actions"></th>
+                  </tr>
+                </thead>
+                <tbody id="playlist-body"></tbody>
+              </table>
+              <div class="empty-state small" id="playlist-empty">
+                <h3>This playlist is empty</h3>
+                <p>Add tracks from the library using the + button.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="right-panel">
+      <div class="panel-block now-playing-panel">
+        <div class="np-head">
+          <p class="nav-label">Now playing</p>
+          <div class="ui-mode-switch" id="ui-mode-switch" aria-label="Artwork style">
+            <button class="ui-mode-btn active" data-ui-mode="classic" title="Classic">Classic</button>
+            <button class="ui-mode-btn" data-ui-mode="glass" title="Liquid glass">Glass</button>
+            <button class="ui-mode-btn" data-ui-mode="vinyl" title="Vinyl">Vinyl</button>
+            <button class="ui-mode-btn" data-ui-mode="poster" title="Circle poster">Poster</button>
+          </div>
+        </div>
+        <div class="np-art-wrap ui-mode-classic" id="np-art-wrap">
+          <div class="np-art-shell">
+            <div class="np-art" id="np-art">
+              <div class="np-art-placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
+              </div>
+              <img id="np-art-img" alt="" />
+              <div class="glass-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="poster-ring" aria-hidden="true">
+              <svg class="poster-ring-svg" viewBox="0 0 220 220">
+                <defs>
+                  <filter id="ring-glow">
+                    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <circle class="poster-ring-track" cx="110" cy="110" r="102"/>
+                <circle class="poster-ring-progress" id="poster-progress" cx="110" cy="110" r="102"/>
+                <g class="poster-ring-beats" id="poster-beats"></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="np-meta">
+          <h3 id="np-title">No track selected</h3>
+          <p id="np-artist">Your music will appear here</p>
+        </div>
+        <button class="like-btn large" id="np-like-btn" aria-label="Like current track" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.3 3.8 13a5.5 5.5 0 1 1 7.8-7.8l.4.4.4-.4a5.5 5.5 0 1 1 7.8 7.8L12 21.3z" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <div class="panel-block">
+        <div class="section-head">
+          <p class="nav-label">Up next</p>
+          <span class="muted small-text" id="queue-count">0 tracks</span>
+        </div>
+        <ul class="queue-list" id="queue-list"></ul>
+        <p class="empty-inline" id="queue-empty">Your queue is clear.</p>
+      </div>
+    </aside>
+
+    <footer class="player" aria-label="Player controls">
+      <div class="player-left">
+        <div class="player-art" id="player-art">
+          <div class="np-art-placeholder small">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
+          </div>
+          <img id="player-art-img" alt="" />
+        </div>
+        <div class="player-track-meta">
+          <p class="player-title" id="player-title">No track selected</p>
+          <p class="player-artist" id="player-artist">Import music to get started</p>
+        </div>
+        <button class="like-btn" id="player-like-btn" aria-label="Like current track" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.3 3.8 13a5.5 5.5 0 1 1 7.8-7.8l.4.4.4-.4a5.5 5.5 0 1 1 7.8 7.8L12 21.3z" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <div class="player-center">
+        <div class="player-controls">
+          <button class="icon-btn" id="shuffle-btn" aria-label="Shuffle" aria-pressed="false" title="Shuffle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5h-2V6.41l-3.29 3.3-1.42-1.42L17.59 5H16V3zM4 7h4l2.1 2.8-1.2 1.6L7 9H4V7zm0 10h3l8-10h2v2h-1l-8 10H4v-2zm10.29-2.71 1.42-1.42L19 16.17V14h2v5h-5v-2h1.59l-3.3-2.71z" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn" id="prev-btn" aria-label="Previous track" title="Previous">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6V5zm3.5 7 9.5 7V5l-9.5 7z" fill="currentColor"/></svg>
+          </button>
+          <button class="play-btn" id="play-btn" aria-label="Play" title="Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="play-icon"><path d="M8 5v14l11-7L8 5z" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn" id="next-btn" aria-label="Next track" title="Next">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2V5zM5 19l9.5-7L5 5v14z" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn" id="repeat-btn" aria-label="Repeat off" aria-pressed="false" title="Repeat">
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="repeat-icon"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="progress-row">
+          <span class="time" id="current-time">0:00</span>
+          <input type="range" id="seek-bar" class="seek-bar" min="0" max="1000" value="0" aria-label="Seek position">
+          <span class="time" id="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-right">
+        <button class="icon-btn" id="mute-btn" aria-label="Mute" aria-pressed="false" title="Mute">
+          <svg viewBox="0 0 24 24" aria-hidden="true" id="volume-icon"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2A4.5 4.5 0 0 0 14 8.97v6.02A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06A8.5 8.5 0 0 0 20.5 12 8.5 8.5 0 0 0 14 3.23z" fill="currentColor"/></svg>
+        </button>
+        <input type="range" id="volume-bar" class="volume-bar" min="0" max="100" value="80" aria-label="Volume">
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="playlist-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="playlist-modal-title">
+      <div class="modal-head">
+        <h3 id="playlist-modal-title">Add to playlist</h3>
+        <button class="icon-btn" id="playlist-modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="playlist-modal-list" class="modal-list"></div>
+        <div class="modal-create">
+          <input type="text" id="new-playlist-name" class="text-input" placeholder="New playlist name" maxlength="40">
+          <button class="btn-primary small-btn" id="create-playlist-confirm">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="audio" preload="metadata"></audio>
+
+  <script src="js/storage.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/playlist.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

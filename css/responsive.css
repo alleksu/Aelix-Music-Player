@@ -1,0 +1,270 @@
+/* Responsive adjustments */
+
+@media (max-width: 1280px) {
+  .app {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-areas:
+      "sidebar main"
+      "player player";
+  }
+  .right-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) 92px;
+    grid-template-areas:
+      "main"
+      "player";
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(300px, calc(100vw - 24px));
+    z-index: 80;
+    transform: translateX(-105%);
+    transition: transform 220ms ease;
+    box-shadow: none;
+    padding-bottom: 24px;
+  }
+
+  .app.sidebar-open .sidebar {
+    transform: translateX(0);
+    box-shadow: 20px 0 50px rgba(0,0,0,0.4);
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .topbar {
+    padding: 16px 20px;
+  }
+
+  .content {
+    padding: 8px 20px 24px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 24px;
+    min-height: 0;
+  }
+
+  .hero-art {
+    min-height: 160px;
+    justify-content: flex-start;
+  }
+
+  .hero-disc {
+    right: -20px;
+    bottom: -50px;
+    width: 220px;
+  }
+
+  .player {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    gap: 16px;
+    padding: 0 16px;
+  }
+
+  .volume-bar {
+    width: 90px;
+  }
+}
+
+@media (max-width: 720px) {
+  .topbar {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .topbar-right {
+    display: none;
+  }
+
+  .search-wrap {
+    width: 100%;
+  }
+
+  .content {
+    padding: 4px 16px 20px;
+  }
+
+  .hero {
+    padding: 22px 18px;
+    border-radius: 20px;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+
+  .hero-sub {
+    font-size: 14px;
+    margin-bottom: 22px;
+  }
+
+  .hero-card {
+    min-width: 0;
+    width: min(260px, 100%);
+  }
+
+  .block-head h2 {
+    font-size: 22px;
+  }
+
+  .track-table {
+    min-width: 560px;
+  }
+
+  .col-album {
+    display: none;
+  }
+
+  .player {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "left right"
+      "center center";
+    grid-template-rows: auto auto;
+    height: auto;
+    padding: 10px 14px 14px;
+    gap: 10px 12px;
+  }
+
+  .player-left {
+    grid-area: left;
+  }
+
+  .player-center {
+    grid-area: center;
+    width: 100%;
+  }
+
+  .player-right {
+    grid-area: right;
+  }
+
+  .player-art {
+    width: 52px;
+    height: 52px;
+  }
+
+  .volume-bar {
+    width: 80px;
+  }
+
+  .app {
+    grid-template-rows: minmax(0, 1fr) 148px;
+  }
+
+  .toast {
+    bottom: 164px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions .btn-primary,
+  .hero-actions .btn-secondary {
+    width: 100%;
+  }
+
+  .hero-art {
+    min-height: 130px;
+  }
+
+  .hero-disc {
+    width: 180px;
+    right: -30px;
+    bottom: -55px;
+  }
+
+  .recent-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .album-card {
+    padding: 10px;
+  }
+
+  .player-left .like-btn {
+    display: none;
+  }
+
+  .player-controls {
+    gap: 6px;
+  }
+
+  .play-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .volume-bar {
+    width: 64px;
+  }
+
+  .time {
+    min-width: 30px;
+    font-size: 10px;
+  }
+
+  .modal-create {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 380px) {
+  .album-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .col-artist {
+    min-width: 120px;
+  }
+  .track-table {
+    min-width: 460px;
+  }
+}
+
+/* Sidebar overlay for mobile */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 70;
+}
+.sidebar-overlay.show {
+  display: block;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
