@@ -581,7 +581,7 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
 .fs-art-frame.ui-mode-poster .fs-poster-stage { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .fs-art-frame.ui-mode-poster .poster-ring { display: none !important; }
 .fs-art-frame.ui-mode-poster .fs-art { display: none !important; }
-.fullscreen-player.immersive-poster .fs-bg { opacity: 0.22; filter: blur(34px) saturate(1.0) brightness(0.22); }
+.fullscreen-player.immersive-poster .fs-bg { opacity: 0.5; filter: blur(20px) saturate(1.1) brightness(0.45); }
 .fullscreen-player.immersive-poster .fs-inner { max-width: none; padding: 0; margin: 0; width: 100%; }
 .fullscreen-player.immersive-poster .fs-top {
   position: absolute; top: 0; left: 0; right: 0; padding: 22px 28px; z-index: 10;
@@ -809,7 +809,7 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
   --vinyl-size: min(100vh, 150vw);
 }
 .fs-art-frame.ui-mode-vinyl .fs-art { display: none !important; }
-.fullscreen-player.immersive-vinyl .fs-bg { filter: blur(30px) saturate(1.0) brightness(0.22); }
+.fullscreen-player.immersive-vinyl .fs-bg { opacity: 0.5; filter: blur(20px) saturate(1.1) brightness(0.45); }
 .fullscreen-player.immersive-vinyl .fs-inner { max-width: none; padding: 0; margin: 0; width: 100%; }
 .fullscreen-player.immersive-vinyl .fs-top {
   position: absolute; top: 0; left: 0; right: 0; padding: 22px 28px; z-index: 10;
