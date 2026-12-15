@@ -337,13 +337,8 @@
             </div>
             <div class="poster-ring" aria-hidden="true">
               <svg class="poster-ring-svg" viewBox="0 0 220 220">
-                <defs>
-                  <filter id="ring-glow">
-                    <feGaussianBlur stdDeviation="2.5" result="blur"/>
-                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                  </filter>
-                </defs>
                 <circle class="poster-ring-track" cx="110" cy="110" r="102"/>
+                <circle class="poster-ring-halo" cx="110" cy="110" r="102"/>
                 <circle class="poster-ring-progress" id="poster-progress" cx="110" cy="110" r="102"/>
                 <g class="poster-ring-beats" id="poster-beats"></g>
               </svg>

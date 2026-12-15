@@ -67,6 +67,7 @@
     nowPillText: $('now-pill-text'),
     uiModeBtns: qsa('.ui-mode-btn[data-ui-mode]'),
     posterProgress: $('poster-progress'),
+    posterRingHalo: qs('.poster-ring-halo'),
     posterBeats: $('poster-beats'),
     posterRingSvg: qs('.poster-ring-svg'),
     posterQuad: $('poster-quad'),
@@ -1211,6 +1212,7 @@
       ...qsa('.poster-beat-bar', dom.fsPosterBeats)
     ];
     beatAnimId = 1;
+    let beatEnv = 0;
 
     const tick = () => {
       if (uiMode !== 'poster') { stopBeatLoop(); return; }
@@ -1220,35 +1222,47 @@
       const pqCount = pqBars.length || 48;
       const levelsPQ = [];
       const levelsRing = [];
+      const t = performance.now() / 1000;
+      let pulse = 0;
 
       if (hasGraph && playing) {
         analyser.getByteFrequencyData(beatData);
         const len = beatData.length;
+        // Bass envelope: spikes on the beat, then decays fast.
+        let bass = 0;
+        const bassBins = Math.min(len, 6);
+        for (let i = 0; i < bassBins; i++) bass += beatData[i] || 0;
+        bass /= bassBins * 255;
+        beatEnv = Math.max(beatEnv * 0.82, bass);
+        pulse = Math.max(0, Math.min(1, (beatEnv - 0.22) / 0.7));
         for (let i = 0; i < pqCount; i++) {
-          const t = i / Math.max(1, pqCount - 1);
-          const idx = Math.min(len - 1, Math.floor(Math.pow(t, 1.6) * (len * 0.78)));
+          const nt = i / Math.max(1, pqCount - 1);
+          const idx = Math.min(len - 1, Math.floor(Math.pow(nt, 1.6) * (len * 0.78)));
           const idx2 = Math.min(len - 1, idx + 1);
           const v = ((beatData[idx] || 0) * 0.7 + (beatData[idx2] || 0) * 0.3) / 255;
-          levelsPQ.push(v);
+          levelsPQ.push(Math.min(1, Math.pow(v, 0.8) + pulse * 0.18));
         }
         for (let i = 0; i < ringBars.length; i++) {
           const idx = Math.floor(((i % 64) / 64) * len);
-          levelsRing.push((beatData[Math.min(len - 1, idx)] || 0) / 255);
+          levelsRing.push(Math.min(1, (beatData[Math.min(len - 1, idx)] || 0) / 255 + pulse * 0.25));
         }
-
       } else {
-        const t = performance.now() / 1000;
+        // Synthetic beat at about 112 BPM with a sharp attack and fast decay.
+        const phase = (t * 112 / 60) % 1;
+        const beat = playing ? Math.pow(1 - phase, 4) : 0.18 + 0.12 * Math.sin(t * 1.4);
+        pulse = beat;
+        beatEnv = beat;
         for (let i = 0; i < pqCount; i++) {
-          const base = 0.12 + 0.08 * Math.sin(t * 1.4 + i * 0.26);
-          const pulse = playing ? (0.20 * (0.5 + 0.5 * Math.sin(t * 2.8 + i * 0.18))) : 0.04 * (0.5 + 0.5 * Math.sin(t * 0.9 + i * 0.12));
-          levelsPQ.push(Math.max(0.04, Math.min(1, base + pulse)));
+          const wave = 0.5 + 0.5 * Math.sin(t * 3.2 + i * 0.34);
+          const band = 0.5 + 0.5 * Math.sin(t * 1.7 + Math.floor(i / 6) * 0.9);
+          levelsPQ.push(Math.max(0.05, Math.min(1, 0.10 + 0.22 * wave * band + beat * (0.35 + 0.3 * wave))));
         }
         for (let i = 0; i < ringBars.length; i++) {
-          const base = 0.18 + 0.10 * Math.sin(t * 1.6 + (i % 64) * 0.35);
-          const pulse = playing ? (0.18 * (0.5 + 0.5 * Math.sin(t * 2.4 + (i % 64) * 0.22))) : 0;
-          levelsRing.push(Math.max(0.06, Math.min(1, base + pulse)));
+          const k = i % 64;
+          const alt = k % 2 === 0 ? 1 : 0.55;
+          const wave = 0.5 + 0.5 * Math.sin(t * 4.4 + k * 0.5);
+          levelsRing.push(Math.max(0.06, Math.min(1, 0.12 + 0.16 * wave * alt + beat * (0.45 + 0.35 * alt) * (0.6 + 0.4 * wave))));
         }
-
       }
 
       // Quadrant bars (fullscreen poster)
@@ -1256,23 +1270,28 @@
         const baseR = 214;
         for (let i = 0; i < pqBars.length; i++) {
           const level = levelsPQ[i] || 0;
-          const h = 6 + level * 28;
+          const h = 6 + level * 26 + pulse * 8;
           pqBars[i].setAttribute('height', h.toFixed(2));
           pqBars[i].setAttribute('y', (250 + baseR).toFixed(2));
           const w = 3.2 + level * 1.2;
           pqBars[i].setAttribute('width', w.toFixed(2));
           pqBars[i].setAttribute('x', (250 - w / 2).toFixed(2));
           pqBars[i].setAttribute('rx', (w / 2).toFixed(2));
-          pqBars[i].style.opacity = String(0.35 + level * 0.70);
+          pqBars[i].style.opacity = String(Math.min(1, 0.35 + level * 0.65 + pulse * 0.25));
         }
       }
       // side panel / legacy ring bars
       for (let i = 0; i < ringBars.length; i++) {
         const level = levelsRing[i] || 0;
-        const h = 4 + level * 18;
+        const h = 4 + level * 12 + pulse * 6;
         ringBars[i].setAttribute('height', h.toFixed(2));
         ringBars[i].setAttribute('y', (110 - 108 - h).toFixed(2));
-        ringBars[i].style.opacity = String(0.35 + level * 0.65);
+        ringBars[i].style.opacity = String(Math.min(1, 0.35 + level * 0.55 + pulse * 0.35));
+      }
+      // Glow pulse on the home poster ring
+      if (dom.posterRingHalo) {
+        dom.posterRingHalo.style.opacity = String(0.16 + pulse * 0.30);
+        dom.posterRingHalo.style.strokeWidth = (10 + pulse * 6).toFixed(2);
       }
 
 
@@ -1284,6 +1303,10 @@
     if (beatAnimId) {
       cancelAnimationFrame(beatAnimId);
       beatAnimId = null;
+    }
+    if (dom.posterRingHalo) {
+      dom.posterRingHalo.style.opacity = '';
+      dom.posterRingHalo.style.strokeWidth = '';
     }
   }
 
