@@ -29,7 +29,7 @@
       "output": "dist"
     },
     "win": {
-      "signAndEditExecutable": false,
+      "icon": "assets/icons/icon.ico",
       "target": [
         {
           "target": "portable",

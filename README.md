@@ -1,6 +1,6 @@
 # Aelix Music
 
-Aelix Music is an offline-first browser music player for locally imported audio files. It uses a dark, artwork-focused interface with a persistent player, library management, playlists, and local persistence.
+Aelix Music is an open-source, offline, personal music player for locally imported audio files. It uses a dark, artwork-focused interface with a persistent player, library management, playlists, and local persistence.
 
 ## Features
 
@@ -55,6 +55,38 @@ Then open the local URL shown in the terminal.
     icons/
   README.md
 ```
+
+## Download the EXE
+
+A prebuilt portable Windows executable is available:
+
+`Aelix Music.exe`
+
+Run it directly — no installation required. It opens as a standalone Electron window running Aelix Music locally.
+
+```powershell
+# Download or locate the file, then run it directly
+".\Aelix Music.exe"
+```
+
+![Aelix Music.exe window](Screenshot%20(262).png)
+![Launching the portable exe](Screenshot%20(259).png)
+![Screenshot 255](Screenshot%20(255).png)
+![Screenshot 256](Screenshot%20(256).png)
+![Screenshot 257](Screenshot%20(257).png)
+
+## Build the EXE yourself
+
+Build a portable x64 Windows executable with Electron Builder:
+
+```powershell
+npm install
+npm run dist
+```
+
+Output goes to `dist/` as `Aelix Music.exe` (portable).
+
+![Built exe output](Screenshot%20(258).png)
 
 ## Notes
 

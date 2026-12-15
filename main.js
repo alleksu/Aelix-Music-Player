@@ -46,6 +46,7 @@ function createWindow() {
     minHeight: 560,
     backgroundColor: '#0d0d10',
     title: 'Aelix Music',
+    icon: path.join(__dirname, 'assets', 'icons', 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
