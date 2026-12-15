@@ -1,6 +1,6 @@
 # Aelix Music
 
-Aelix Music is an open-source, offline, personal music player for locally imported audio files. It uses a dark, artwork-focused interface with a persistent player, library management, playlists, and local persistence.
+Aelix Music is an open-source, offline, and personal music player for locally imported audio files. It uses a dark, artwork-focused interface with a persistent player, library management, playlists, and local persistence.
 
 ## Features
 
