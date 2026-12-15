@@ -120,12 +120,52 @@
     font-size: 22px;
   }
 
-  .track-table {
-    min-width: 560px;
+  .track-table-wrap {
+    overflow-x: visible;
   }
 
-  .col-album {
+  .track-table {
+    min-width: 0;
+    display: block;
+  }
+
+  .track-table thead {
     display: none;
+  }
+
+  .track-table tbody {
+    display: block;
+  }
+
+  .track-row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "num title title actions"
+      "num artist duration actions";
+    column-gap: 10px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 8px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .track-row td {
+    display: block;
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .col-num { grid-area: num; width: auto; }
+  .col-title { grid-area: title; min-width: 0; }
+  .col-artist { grid-area: artist; min-width: 0; font-size: 12px; }
+  .col-duration { grid-area: duration; width: auto; text-align: right !important; font-size: 12px; }
+  .col-actions { grid-area: actions; width: auto; }
+  .col-album { display: none; }
+
+  #view-tracks .track-row .col-duration,
+  #view-tracks .track-row .col-actions .row-actions {
+    opacity: 1;
   }
 
   .player {
@@ -240,10 +280,10 @@
     grid-template-columns: 1fr 1fr;
   }
   .col-artist {
-    min-width: 120px;
+    min-width: 0;
   }
   .track-table {
-    min-width: 460px;
+    min-width: 0;
   }
 }
 

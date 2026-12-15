@@ -129,6 +129,7 @@
   };
 
   let currentView = 'home';
+  let selectedTrackId = null;
   let currentPlaylistId = null;
   let pendingAddTrackId = null;
   let pendingCoverTarget = null; // {type:'track', id} | {type:'album', album, artist}
@@ -219,6 +220,7 @@
     currentView = view;
     dom.views.forEach((v) => v.classList.toggle('active', v.id === `view-${view}`));
     dom.navItems.forEach((btn) => btn.classList.toggle('active', btn.dataset.view === view));
+    if (dom.app) dom.app.classList.toggle('hide-right', view === 'tracks');
     qsa('.playlist-item', dom.playlistList).forEach((btn) => btn.classList.toggle('active', view === 'playlist' && btn.dataset.playlistId === currentPlaylistId));
 
     if (view === 'search') {
@@ -305,7 +307,7 @@
     const safeAlbum = escapeHtml(track.album || 'Unknown Album');
 
     return `
-      <tr class="track-row ${isPlaying ? 'playing' : ''}" data-track-id="${track.id}" data-context="${escapeHtml(context)}" ${playlistId ? `data-playlist-id="${escapeHtml(playlistId)}"` : ''} tabindex="0">
+      <tr class="track-row ${isPlaying ? 'playing' : ''} ${selectedTrackId === track.id ? 'selected' : ''}" data-track-id="${track.id}" data-context="${escapeHtml(context)}" ${playlistId ? `data-playlist-id="${escapeHtml(playlistId)}"` : ''} tabindex="0">
         <td class="col-num">${num}</td>
         <td class="col-title">
           <div class="track-title-cell">
@@ -343,6 +345,9 @@
         const trackId = row.dataset.trackId;
         const context = row.dataset.context || 'library';
         const ids = getContextTrackIds(context, row);
+        selectedTrackId = trackId;
+        qsa('.track-row.selected').forEach((r) => r.classList.remove('selected'));
+        row.classList.add('selected');
         playTrackFromRow(trackId, ids);
       });
       row.addEventListener('keydown', (e) => {
