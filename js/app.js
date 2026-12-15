@@ -64,6 +64,29 @@
     posterProgress: $('poster-progress'),
     posterBeats: $('poster-beats'),
     posterRingSvg: qs('.poster-ring-svg'),
+    fullscreenBtn: $('fullscreen-btn'),
+    fullscreenIcon: $('fullscreen-icon'),
+    fullscreenPlayer: $('fullscreen-player'),
+    fsBg: $('fs-bg'),
+    fsClose: $('fs-close'),
+    fsArtFrame: $('fs-art-frame'),
+    fsArt: $('fs-art'),
+    fsArtImg: $('fs-art-img'),
+    fsTitle: $('fs-title'),
+    fsArtist: $('fs-artist'),
+    fsSeekBar: $('fs-seek-bar'),
+    fsCurrentTime: $('fs-current-time'),
+    fsDuration: $('fs-duration'),
+    fsPlayBtn: $('fs-play-btn'),
+    fsPlayIcon: $('fs-play-icon'),
+    fsPrevBtn: $('fs-prev-btn'),
+    fsNextBtn: $('fs-next-btn'),
+    fsShuffleBtn: $('fs-shuffle-btn'),
+    fsRepeatBtn: $('fs-repeat-btn'),
+    fsRepeatIcon: $('fs-repeat-icon'),
+    fsRingSvg: $('fs-ring-svg'),
+    fsPosterProgress: $('fs-poster-progress'),
+    fsPosterBeats: $('fs-poster-beats'),
     playlistList: $('playlist-list'),
     newPlaylistBtn: $('new-playlist-btn'),
     playlistModal: $('playlist-modal'),
@@ -94,6 +117,7 @@
   let beatAnimId = null;
   const RING_CIRCUMFERENCE = 2 * Math.PI * 102;
 
+
   function showToast(message) {
     dom.toast.textContent = message;
     dom.toast.classList.add('show');
@@ -115,9 +139,17 @@
   function applyUiMode() {
     dom.npArtWrap.classList.remove('ui-mode-classic', 'ui-mode-glass', 'ui-mode-vinyl', 'ui-mode-poster');
     dom.npArtWrap.classList.add('ui-mode-' + uiMode);
+    if (dom.fsArtFrame) {
+      dom.fsArtFrame.classList.remove('ui-mode-classic', 'ui-mode-glass', 'ui-mode-vinyl', 'ui-mode-poster');
+      dom.fsArtFrame.classList.add('ui-mode-' + uiMode);
+    }
+    if (dom.fullscreenPlayer) {
+      dom.fullscreenPlayer.classList.toggle('immersive', uiMode === 'classic' || uiMode === 'glass');
+    }
     dom.uiModeBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.uiMode === uiMode));
     if (uiMode === 'poster') {
-      renderBeatBars();
+      renderBeatBars(dom.posterBeats);
+      renderBeatBars(dom.fsPosterBeats);
       startBeatLoop();
     } else {
       stopBeatLoop();
@@ -128,6 +160,7 @@
   function syncVinylSpin() {
     const playing = Player.getState().playing;
     dom.npArt.classList.toggle('is-playing', playing);
+    if (dom.fsArt) dom.fsArt.classList.toggle('is-playing', playing);
   }
 
   function escapeHtml(str) {
@@ -485,6 +518,10 @@
     dom.npArtist.textContent = track ? artist : 'Your music will appear here';
     dom.heroNowTitle.textContent = track ? title : 'Nothing yet';
     dom.heroNowArtist.textContent = track ? artist : 'Import a track to begin';
+    if (dom.fsTitle) {
+      dom.fsTitle.textContent = title;
+      dom.fsArtist.textContent = track ? artist : 'Import music to get started';
+    }
 
     const liked = track ? Playlists.isFavorite(track.id) : false;
     dom.playerLikeBtn.classList.toggle('liked', liked);
@@ -512,11 +549,21 @@
       dom.npArtImg.src = url;
       dom.playerArt.classList.add('has-image');
       dom.npArt.classList.add('has-image');
+      if (dom.fsArtImg) {
+        dom.fsArtImg.src = url;
+        dom.fsArt.classList.add('has-image');
+        dom.fsBg.style.backgroundImage = `url("${url}")`;
+      }
     } else {
       dom.playerArtImg.removeAttribute('src');
       dom.npArtImg.removeAttribute('src');
       dom.playerArt.classList.remove('has-image');
       dom.npArt.classList.remove('has-image');
+      if (dom.fsArtImg) {
+        dom.fsArtImg.removeAttribute('src');
+        dom.fsArt.classList.remove('has-image');
+        dom.fsBg.style.backgroundImage = '';
+      }
     }
   }
 
@@ -524,9 +571,15 @@
     dom.playBtn.classList.toggle('playing', playing);
     dom.playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     dom.playBtn.title = playing ? 'Pause' : 'Play';
-    dom.playIcon.innerHTML = playing
+    const icon = playing
       ? '<path d="M7 5h3v14H7V5zm7 0h3v14h-3V5z" fill="currentColor"/>'
       : '<path d="M8 5v14l11-7L8 5z" fill="currentColor"/>';
+    dom.playIcon.innerHTML = icon;
+    if (dom.fsPlayBtn) {
+      dom.fsPlayBtn.classList.toggle('playing', playing);
+      dom.fsPlayBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      dom.fsPlayIcon.innerHTML = icon;
+    }
     syncVinylSpin();
     if (playing && uiMode === 'poster') startBeatLoop();
   }
@@ -540,13 +593,21 @@
     dom.seekBar.value = String(Math.round(ratio * 1000));
     dom.seekBar.style.setProperty('--fill', (ratio * 100) + '%');
     dom.seekBar.disabled = !state.currentTrackId;
+    if (dom.fsSeekBar) {
+      dom.fsCurrentTime.textContent = Library.formatTime(cur);
+      dom.fsDuration.textContent = Library.formatTime(dur);
+      dom.fsSeekBar.value = String(Math.round(ratio * 1000));
+      dom.fsSeekBar.style.setProperty('--fill', (ratio * 100) + '%');
+      dom.fsSeekBar.disabled = !state.currentTrackId;
+    }
     updatePosterProgress(ratio);
   }
 
   function updatePosterProgress(ratio) {
-    if (!dom.posterProgress) return;
     const r = Math.max(0, Math.min(1, ratio || 0));
-    dom.posterProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - r));
+    const offset = String(RING_CIRCUMFERENCE * (1 - r));
+    if (dom.posterProgress) dom.posterProgress.style.strokeDashoffset = offset;
+    if (dom.fsPosterProgress) dom.fsPosterProgress.style.strokeDashoffset = offset;
   }
 
   function updateVolume(state) {
@@ -576,10 +637,17 @@
     const label = state.repeat === 'one' ? 'Repeat one' : state.repeat === 'all' ? 'Repeat all' : 'Repeat off';
     dom.repeatBtn.setAttribute('aria-label', label);
     dom.repeatBtn.title = label;
-    if (state.repeat === 'one') {
-      dom.repeatIcon.innerHTML = '<path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z" fill="currentColor"/>';
-    } else {
-      dom.repeatIcon.innerHTML = '<path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/>';
+    const repeatIcon = state.repeat === 'one'
+      ? '<path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z" fill="currentColor"/>'
+      : '<path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/>';
+    dom.repeatIcon.innerHTML = repeatIcon;
+    if (dom.fsShuffleBtn) {
+      dom.fsShuffleBtn.classList.toggle('active', state.shuffle);
+      dom.fsShuffleBtn.setAttribute('aria-pressed', String(state.shuffle));
+      dom.fsRepeatBtn.classList.toggle('active', state.repeat !== 'off');
+      dom.fsRepeatBtn.setAttribute('aria-pressed', String(state.repeat !== 'off'));
+      dom.fsRepeatBtn.title = label;
+      dom.fsRepeatIcon.innerHTML = repeatIcon;
     }
   }
 
@@ -734,8 +802,8 @@
     return true;
   }
 
-  function renderBeatBars() {
-    if (!dom.posterBeats || dom.posterBeats.dataset.ready) return;
+  function renderBeatBars(container) {
+    if (!container || container.dataset.ready) return;
     const count = 64;
     const cx = 110, cy = 110, radius = 108;
     let html = '';
@@ -745,43 +813,41 @@
       const y = cy - radius - h;
       html += `<rect class="poster-beat-bar" x="${cx - 1.5}" y="${y.toFixed(2)}" width="3" height="${h}" rx="1.5" transform="rotate(${angle.toFixed(2)} ${cx} ${cy})" />`;
     }
-    dom.posterBeats.innerHTML = html;
-    dom.posterBeats.dataset.ready = '1';
+    container.innerHTML = html;
+    container.dataset.ready = '1';
   }
 
   function startBeatLoop() {
     if (beatAnimId) return;
-    renderBeatBars();
-    const bars = dom.posterBeats ? Array.from(dom.posterBeats.children) : [];
+    renderBeatBars(dom.posterBeats);
+    renderBeatBars(dom.fsPosterBeats);
+    const barSets = [dom.posterBeats, dom.fsPosterBeats].filter(Boolean).map((c) => Array.from(c.children));
     const cx = 110, cy = 110, radius = 108;
-    const step = Math.max(1, Math.floor(((beatData ? beatData.length : 64)) / Math.max(1, bars.length)));
+    const baseLen = (barSets[0] && barSets[0].length) || 64;
+    const step = Math.max(1, Math.floor(((beatData ? beatData.length : 64)) / Math.max(1, baseLen)));
     const tick = () => {
       beatAnimId = null;
-      if (uiMode !== 'poster') return;
+      if (uiMode !== 'poster') { return; }
       const playing = Player.getState().playing;
       if (!playing) {
-        bars.forEach((b) => { const h = 4; b.setAttribute('height', String(h)); b.setAttribute('y', String(cy - radius - h)); b.style.opacity = '0.25'; });
+        barSets.forEach((bars) => bars.forEach((b) => { const h = 4; b.setAttribute('height', String(h)); b.setAttribute('y', String(cy - radius - h)); b.style.opacity = '0.25'; }));
         return;
       }
+      const values = [];
       if (analyser && beatData) {
         analyser.getByteFrequencyData(beatData);
-        bars.forEach((bar, i) => {
-          const v = beatData[Math.min(beatData.length - 1, i * step)] / 255;
-          const h = 4 + v * 18;
-          bar.setAttribute('height', h.toFixed(2));
-          bar.setAttribute('y', (cy - radius - h).toFixed(2));
-          bar.style.opacity = String(0.35 + v * 0.65);
-        });
+        for (let i = 0; i < baseLen; i++) values.push(beatData[Math.min(beatData.length - 1, i * step)] / 255);
       } else {
         const t = Date.now() / 180;
-        bars.forEach((bar, i) => {
-          const v = (Math.sin(t + i * 0.35) + 1) / 2;
-          const h = 4 + v * 10;
-          bar.setAttribute('height', h.toFixed(2));
-          bar.setAttribute('y', (cy - radius - h).toFixed(2));
-          bar.style.opacity = String(0.35 + v * 0.4);
-        });
+        for (let i = 0; i < baseLen; i++) values.push((Math.sin(t + i * 0.35) + 1) / 2);
       }
+      barSets.forEach((bars) => bars.forEach((bar, i) => {
+        const v = values[i] || 0;
+        const h = analyser && beatData ? (4 + v * 18) : (4 + v * 10);
+        bar.setAttribute('height', h.toFixed(2));
+        bar.setAttribute('y', (cy - radius - h).toFixed(2));
+        bar.style.opacity = String(analyser && beatData ? (0.35 + v * 0.65) : (0.35 + v * 0.4));
+      }));
       beatAnimId = requestAnimationFrame(tick);
     };
     beatAnimId = requestAnimationFrame(tick);
@@ -793,17 +859,51 @@
 
   function handlePosterSeek(e) {
     if (uiMode !== 'poster') return;
-    const rect = dom.posterRingSvg.getBoundingClientRect();
+    const svg = e.currentTarget;
+    const rect = svg.getBoundingClientRect();
     const x = e.clientX - rect.left - rect.width / 2;
     const y = e.clientY - rect.top - rect.height / 2;
     const r = Math.sqrt(x * x + y * y);
     const outer = Math.min(rect.width, rect.height) / 2;
     const inner = outer * 0.72;
-    if (r < inner || r > outer + 6) return; // only ring area
+    if (r < inner || r > outer + 8) return;
     let angle = Math.atan2(x, -y);
     if (angle < 0) angle += Math.PI * 2;
     const ratio = angle / (Math.PI * 2);
     Player.seekByRatio(ratio);
+  }
+
+  function openFullscreen() {
+    dom.fullscreenPlayer.classList.add('show');
+    dom.fullscreenPlayer.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    updateFullscreenButton(true);
+    const state = Player.getState();
+    updateNowPlaying(state);
+    updatePlayButton(state.playing);
+    updateProgress(state);
+    updateShuffleRepeat(state);
+  }
+
+  function closeFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    dom.fullscreenPlayer.classList.remove('show');
+    dom.fullscreenPlayer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    updateFullscreenButton(false);
+  }
+
+  function toggleFullscreen() {
+    if (dom.fullscreenPlayer.classList.contains('show')) closeFullscreen();
+    else openFullscreen();
+  }
+
+  function updateFullscreenButton(isOpen) {
+    dom.fullscreenBtn.setAttribute('aria-label', isOpen ? 'Exit full screen player' : 'Open full screen player');
+    dom.fullscreenBtn.title = isOpen ? 'Exit full screen' : 'Full screen';
+    dom.fullscreenIcon.innerHTML = isOpen
+      ? '<path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" fill="currentColor"/>'
+      : '<path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" fill="currentColor"/>';
   }
 
   function bindEvents() {
@@ -868,6 +968,21 @@
       Player.seekByRatio(ratio);
     });
 
+    dom.fullscreenBtn.addEventListener('click', toggleFullscreen);
+    dom.fsClose.addEventListener('click', closeFullscreen);
+    dom.fsPlayBtn.addEventListener('click', async () => { ensureAudioGraph(); const r = await Player.togglePlay(); if (!r.ok && r.error) showToast(r.error); });
+    dom.fsNextBtn.addEventListener('click', () => Player.next(false));
+    dom.fsPrevBtn.addEventListener('click', () => Player.prev());
+    dom.fsShuffleBtn.addEventListener('click', () => { Player.toggleShuffle(); refreshUI(); });
+    dom.fsRepeatBtn.addEventListener('click', () => { Player.cycleRepeat(); refreshUI(); });
+    dom.fsSeekBar.addEventListener('input', (e) => {
+      const ratio = Number(e.target.value) / 1000;
+      dom.fsSeekBar.style.setProperty('--fill', (ratio * 100) + '%');
+      const state = Player.getState();
+      if (state.duration) dom.fsCurrentTime.textContent = Library.formatTime(ratio * state.duration);
+    });
+    dom.fsSeekBar.addEventListener('change', (e) => { Player.seekByRatio(Number(e.target.value) / 1000); });
+
     dom.volumeBar.addEventListener('input', (e) => {
       Player.setVolume(Number(e.target.value) / 100);
     });
@@ -893,6 +1008,9 @@
 
     if (dom.posterRingSvg) {
       dom.posterRingSvg.addEventListener('click', handlePosterSeek);
+    }
+    if (dom.fsRingSvg) {
+      dom.fsRingSvg.addEventListener('click', handlePosterSeek);
     }
 
     dom.newPlaylistBtn.addEventListener('click', () => {
@@ -955,6 +1073,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (dom.fullscreenPlayer.classList.contains('show')) { closeFullscreen(); return; }
         closePlaylistModal();
         closeSidebar();
       }
@@ -963,6 +1082,10 @@
       if (e.code === 'Space') {
         e.preventDefault();
         dom.playBtn.click();
+      }
+      if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleFullscreen();
       }
     });
 
