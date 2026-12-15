@@ -20,9 +20,9 @@
     playlistBody: $('playlist-body'),
     recentGrid: $('recent-grid'),
     albumGrid: $('album-grid'),
-    emptyLibrary: $('empty-library'),
-    searchEmpty: $('search-empty'),
     libraryEmpty: $('library-empty'),
+    autoFetchCoversToggle: $('auto-fetch-covers-toggle'),
+    fetchMissingCoversBtn: $('fetch-missing-covers-btn'),
     favoritesEmpty: $('favorites-empty'),
     playlistEmpty: $('playlist-empty'),
     trackCount: $('track-count'),
@@ -61,6 +61,9 @@
     nowPill: $('now-pill'),
     nowPillText: $('now-pill-text'),
     uiModeBtns: qsa('.ui-mode-btn[data-ui-mode]'),
+    posterProgress: $('poster-progress'),
+    posterBeats: $('poster-beats'),
+    posterRingSvg: qs('.poster-ring-svg'),
     posterQuad: $('poster-quad'),
     posterQuadGlow: $('poster-quad-glow'),
     posterQuadArt: $('poster-quad-art'),
@@ -119,7 +122,7 @@
   let currentView = 'home';
   let currentPlaylistId = null;
   let pendingAddTrackId = null;
-  let pendingCoverTrackId = null;
+  let pendingCoverTarget = null; // {type:'track', id} | {type:'album', album, artist}
   let toastTimer = null;
   let currentArtUrl = null;
   const rowArtUrls = new Map();
@@ -169,12 +172,12 @@
     if (dom.fullscreenPlayer) {
       dom.fullscreenPlayer.classList.toggle('immersive', uiMode === 'classic' || uiMode === 'glass');
       dom.fullscreenPlayer.classList.toggle('immersive-vinyl', uiMode === 'vinyl');
+      dom.fullscreenPlayer.classList.toggle('immersive-poster', uiMode === 'poster');
     }
-    const panel = document.querySelector('.now-playing-panel');
-    if (panel) panel.classList.toggle('poster-mode', uiMode === 'poster');
     dom.uiModeBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.uiMode === uiMode));
     if (uiMode === 'poster') {
       renderPosterBars();
+      renderBeatBars(dom.posterBeats);
       renderBeatBars(dom.fsPosterBeats);
       startBeatLoop();
     } else {
@@ -302,6 +305,9 @@
         <td class="col-duration">${Library.formatTime(track.duration || 0)}</td>
         <td class="col-actions">
           <div class="row-actions">
+            <button class="row-btn" data-action="fetch-cover" data-track-id="${track.id}" aria-label="Fetch cover for ${safeTitle}" title="Fetch cover online">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9zm5.6 8h-2.1a12.7 12.7 0 0 0-1-4.1A7 7 0 0 1 17.6 11zM12 5c.7 0 1.7 1.5 2.3 4H9.7C10.3 6.5 11.3 5 12 5zM5.2 13h1.8a12.7 12.7 0 0 0 .9 3.9A7 7 0 0 1 5.2 13zm1.8-2H5.2a7 7 0 0 1 2.7-3.9A12.7 12.7 0 0 0 7 11zm2.7 2h4.6c-.6 2.5-1.6 4-2.3 4s-1.7-1.5-2.3-4zm0-2c.6-2.5 1.6-4 2.3-4s1.7 1.5 2.3 4H9.7zm5.2 5.9a12.7 12.7 0 0 0 .9-3.9h1.8a7 7 0 0 1-2.7 3.9z" fill="currentColor"/></svg>
+            </button>
             <button class="row-btn" data-action="change-cover" data-track-id="${track.id}" aria-label="Change cover for ${safeTitle}" title="Change cover">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 11 11 14l1.5-1.8L15 15H5l3.5-4zM14 8.5A1.5 1.5 0 1 0 15.5 10 1.5 1.5 0 0 0 14 8.5z" fill="currentColor"/></svg>
             </button>
@@ -357,8 +363,30 @@
     qsa('[data-action="change-cover"]', container).forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        pendingCoverTrackId = btn.dataset.trackId;
+        pendingCoverTarget = { type: 'track', id: btn.dataset.trackId };
         dom.coverInput.click();
+      });
+    });
+
+    qsa('[data-action="fetch-cover"]', container).forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.trackId;
+        const track = Library.getTrackById(id);
+        if (!track) return;
+        showToast('Fetching cover...');
+        try {
+          const blob = await fetchCoverBlob({ artist: track.artist, album: track.album, title: track.title });
+          if (!blob) { showToast('No cover found online.'); return; }
+          const updated = await Library.updateTrackCover(id, blob);
+          if (!updated) { showToast('Track not found.'); return; }
+          revokeArtForTrackIds([id]);
+          showToast('Cover fetched.');
+          refreshUI();
+        } catch (err) {
+          console.error(err);
+          showToast('Could not fetch cover (check connection).');
+        }
       });
     });
 
@@ -455,24 +483,52 @@
       const artTrack = a.tracks.find((t) => t.pictureBlob) || a.tracks[0];
       const art = a.pictureBlob && artTrack ? `<img src="${getTrackArtUrl(artTrack) || ''}" alt="">` : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 14a4 4 0 1 1 4-4 4 4 0 0 1-4 4zm0-6a2 2 0 1 0 2 2 2 2 0 0 0-2-2z" fill="currentColor"/></svg>`;
       return `
-        <button class="album-card" data-album="${escapeHtml(a.album)}" data-artist="${escapeHtml(a.artist)}" title="${escapeHtml(a.album)}">
-          <div class="album-art">${art}</div>
+        <div class="album-card" data-album="${escapeHtml(a.album)}" data-artist="${escapeHtml(a.artist)}" title="${escapeHtml(a.album)}" role="button" tabindex="0">
+          <div class="album-art">
+            ${art}
+            <div class="album-art-actions">
+              <button class="album-art-btn" data-action="album-cover" data-album="${escapeHtml(a.album)}" data-artist="${escapeHtml(a.artist)}" type="button" title="Change album cover">Cover</button>
+              <button class="album-art-btn" data-action="album-fetch-cover" data-album="${escapeHtml(a.album)}" data-artist="${escapeHtml(a.artist)}" type="button" title="Fetch cover online">Fetch</button>
+            </div>
+          </div>
           <p class="album-title">${escapeHtml(a.album)}</p>
           <p class="album-artist">${escapeHtml(a.artist)}</p>
-        </button>`;
+        </div>`;
     }).join('');
+
     qsa('.album-card', dom.albumGrid).forEach((card) => {
-      card.addEventListener('click', () => {
+      const play = () => {
         const album = card.dataset.album;
         const artist = card.dataset.artist;
         const albumTracks = Library.getTracks().filter((t) => (t.album || 'Unknown Album') === album && (t.artist || 'Unknown Artist') === artist);
-        if (albumTracks.length) {
-          playTrackFromRow(albumTracks[0].id, albumTracks.map((t) => t.id));
-        }
+        if (albumTracks.length) playTrackFromRow(albumTracks[0].id, albumTracks.map((t) => t.id));
+      };
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-action]')) return;
+        play();
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); }
+      });
+    });
+
+    qsa('[data-action="album-cover"]', dom.albumGrid).forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        pendingCoverTarget = { type: 'album', album: btn.dataset.album, artist: btn.dataset.artist };
+        dom.coverInput.click();
+      });
+    });
+
+    qsa('[data-action="album-fetch-cover"]', dom.albumGrid).forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await handleFetchAlbumCover(btn.dataset.album, btn.dataset.artist);
       });
     });
   }
-
   function renderFavorites() {
     const favIds = Playlists.getFavorites();
     const tracks = favIds.map((id) => Library.getTrackById(id)).filter(Boolean);
@@ -617,11 +673,11 @@
     const panel = document.querySelector('.now-playing-panel');
     const setColor = (r,g,b) => {
       pqColor = {r,g,b};
-      if (panel) {
-        panel.style.setProperty('--pq-r', String(r));
-        panel.style.setProperty('--pq-g', String(g));
-        panel.style.setProperty('--pq-b', String(b));
-      }
+      [panel, dom.fullscreenPlayer, document.documentElement].filter(Boolean).forEach((el) => {
+        el.style.setProperty('--pq-r', String(r));
+        el.style.setProperty('--pq-g', String(g));
+        el.style.setProperty('--pq-b', String(b));
+      });
       if (dom.fsVinylGlow) dom.fsVinylGlow.style.setProperty('--vinyl-glow', `rgba(${r},${g},${b},0.65)`);
     };
     if (!url) { setColor(169,154,245); return; }
@@ -731,7 +787,8 @@
   function updatePosterProgress(ratio) {
     const r = Math.max(0, Math.min(1, ratio || 0));
     const offset = String(RING_CIRCUMFERENCE * (1 - r));
-    // legacy fullscreen ring
+    // side panel / fullscreen ring
+    if (dom.posterProgress) dom.posterProgress.style.strokeDashoffset = offset;
     if (dom.fsPosterProgress) dom.fsPosterProgress.style.strokeDashoffset = offset;
     // quadrant poster (bottom-left arc: 90deg -> 180deg), centered at container top-right corner
     if (dom.posterQuadTrack) {
@@ -895,25 +952,155 @@
 
     dom.fileInput.value = '';
     refreshUI();
+
+    if (result.added.length && getAutoFetchCoversPref()) {
+      const missing = result.added.filter((t) => !t.pictureBlob);
+      if (missing.length) fetchMissingCoversForLibrary({ silent: true }).catch(() => {});
+    }
+  }
+  function revokeArtForTrackIds(ids) {
+    ids.forEach((id) => {
+      const old = rowArtUrls.get(id);
+      if (old) { URL.revokeObjectURL(old); rowArtUrls.delete(id); }
+    });
+  }
+
+  function refreshCurrentTrackArtIfNeeded() {
+    // refreshUI already rerenders now playing/poster/vinyl from current track
+  }
+
+  function normalizeCoverUrl(url) {
+    if (!url) return '';
+    return url.replace(/\/\d+x\d+bb\./, '/600x600bb.').replace(/\/\d+x\d+\./, '/600x600.');
+  }
+
+  async function fetchCoverBlob({ artist, album, title }) {
+    const cleanArtist = (artist && artist !== 'Unknown Artist') ? artist : '';
+    const cleanAlbum = (album && album !== 'Unknown Album') ? album : '';
+    const cleanTitle = (title && title !== 'Untitled Track') ? title : '';
+    const attempts = [];
+    if (cleanArtist && cleanAlbum) attempts.push({ term: `${cleanArtist} ${cleanAlbum}`, entity: 'album' });
+    if (cleanArtist && cleanTitle) attempts.push({ term: `${cleanArtist} ${cleanTitle}`, entity: 'song' });
+    if (cleanAlbum) attempts.push({ term: cleanAlbum, entity: 'album' });
+    if (cleanTitle) attempts.push({ term: cleanTitle, entity: 'song' });
+    const seen = new Set();
+
+    for (const attempt of attempts) {
+      const key = attempt.entity + '|' + attempt.term.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const endpoint = `https://itunes.apple.com/search?term=${encodeURIComponent(attempt.term)}&media=music&entity=${encodeURIComponent(attempt.entity)}&limit=5`;
+      let data;
+      try {
+        const res = await fetch(endpoint, { mode: 'cors' });
+        if (!res.ok) continue;
+        data = await res.json();
+      } catch (e) {
+        continue;
+      }
+      const results = Array.isArray(data && data.results) ? data.results : [];
+      const match = results.find((r) => r && (r.artworkUrl100 || r.artworkUrl60)) || null;
+      const artUrl = match && normalizeCoverUrl(match.artworkUrl100 || match.artworkUrl60);
+      if (!artUrl) continue;
+      try {
+        const imgRes = await fetch(artUrl, { mode: 'cors' });
+        if (!imgRes.ok) continue;
+        const blob = await imgRes.blob();
+        if (blob && blob.type.startsWith('image/') && blob.size > 0) return blob;
+      } catch (e) {
+        continue;
+      }
+    }
+    return null;
+  }
+
+  async function fetchCoverForAlbum(album, artist, options = {}) {
+    const onlyMissing = !!options.onlyMissing;
+    const tracks = Library.getAlbumTracks(album, artist);
+    const targets = tracks.filter((t) => !onlyMissing || !t.pictureBlob);
+    if (!targets.length) return { updated: 0, skipped: true, reason: 'no-targets' };
+    const sample = targets[0];
+    const blob = await fetchCoverBlob({ artist, album, title: sample ? sample.title : '' });
+    if (!blob) return { updated: 0, skipped: false, reason: 'not-found' };
+    const updated = await Library.updateAlbumCover(album, artist, blob, { onlyMissing });
+    revokeArtForTrackIds(updated.map((t) => t.id));
+    return { updated: updated.length, skipped: false, reason: 'ok' };
+  }
+
+  async function handleFetchAlbumCover(album, artist) {
+    showToast('Fetching cover...');
+    try {
+      const res = await fetchCoverForAlbum(album, artist, { onlyMissing: false });
+      if (res.reason === 'not-found') { showToast('No cover found online.'); return; }
+      if (!res.updated) { showToast('No tracks to update.'); return; }
+      showToast(`Cover fetched for ${res.updated} ${res.updated === 1 ? 'track' : 'tracks'}.`);
+      refreshUI();
+      refreshCurrentTrackArtIfNeeded();
+    } catch (err) {
+      console.error(err);
+      showToast('Could not fetch cover (check connection).');
+    }
+  }
+
+  function getAutoFetchCoversPref() {
+    try { return localStorage.getItem('aelix_auto_fetch_covers') === '1'; } catch (e) { return false; }
+  }
+  function setAutoFetchCoversPref(v) {
+    try { localStorage.setItem('aelix_auto_fetch_covers', v ? '1' : '0'); } catch (e) { /* ignore */ }
+  }
+
+  async function fetchMissingCoversForLibrary(options = {}) {
+    const silent = !!options.silent;
+    const albums = Library.getAlbums().filter((a) => a.tracks.some((t) => !t.pictureBlob));
+    if (!albums.length) {
+      if (!silent) showToast('All albums already have covers.');
+      return { updatedAlbums: 0, updatedTracks: 0 };
+    }
+    let updatedAlbums = 0;
+    let updatedTracks = 0;
+    for (let i = 0; i < albums.length; i++) {
+      const a = albums[i];
+      if (!silent) showToast(`Fetching covers ${i + 1}/${albums.length}...`);
+      try {
+        const res = await fetchCoverForAlbum(a.album, a.artist, { onlyMissing: true });
+        if (res.updated) { updatedAlbums++; updatedTracks += res.updated; }
+      } catch (e) { /* continue */ }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    if (updatedTracks) {
+      refreshUI();
+      refreshCurrentTrackArtIfNeeded();
+    }
+    if (!silent) {
+      showToast(updatedTracks ? `Fetched covers for ${updatedAlbums} ${updatedAlbums === 1 ? 'album' : 'albums'}.` : 'No covers found online.');
+    }
+    return { updatedAlbums, updatedTracks };
   }
 
   async function handleCoverChange(e) {
     const file = e.target.files && e.target.files[0];
-    const trackId = pendingCoverTrackId;
+    const target = pendingCoverTarget;
     dom.coverInput.value = '';
-    pendingCoverTrackId = null;
-    if (!file || !trackId) return;
+    pendingCoverTarget = null;
+    if (!file || !target) return;
     if (!file.type.startsWith('image/')) {
       showToast('Please choose an image file.');
       return;
     }
     try {
-      const track = await Library.updateTrackCover(trackId, file);
-      if (!track) { showToast('Track not found.'); return; }
-      const old = rowArtUrls.get(trackId);
-      if (old) { URL.revokeObjectURL(old); rowArtUrls.delete(trackId); }
-      showToast('Cover updated.');
+      if (target.type === 'track') {
+        const track = await Library.updateTrackCover(target.id, file);
+        if (!track) { showToast('Track not found.'); return; }
+        revokeArtForTrackIds([track.id]);
+        showToast('Cover updated.');
+      } else if (target.type === 'album') {
+        const updated = await Library.updateAlbumCover(target.album, target.artist, file);
+        if (!updated.length) { showToast('Album not found.'); return; }
+        revokeArtForTrackIds(updated.map((t) => t.id));
+        showToast(`Cover updated for ${updated.length} ${updated.length === 1 ? 'track' : 'tracks'}.`);
+      }
       refreshUI();
+      refreshCurrentTrackArtIfNeeded();
     } catch (err) {
       console.error(err);
       showToast('Could not save that cover image.');
@@ -979,8 +1166,12 @@
     if (uiMode !== 'poster') return;
     ensureAudioGraph();
     renderPosterBars();
+    renderBeatBars(dom.posterBeats);
     renderBeatBars(dom.fsPosterBeats);
-    const fsBars = qsa('.poster-beat-bar', dom.fsPosterBeats);
+    const ringBars = [
+      ...qsa('.poster-beat-bar', dom.posterBeats),
+      ...qsa('.poster-beat-bar', dom.fsPosterBeats)
+    ];
     beatAnimId = 1;
 
     const tick = () => {
@@ -989,9 +1180,8 @@
       const playing = Player.getState().playing;
       const hasGraph = !!(analyser && beatData && audioCtx);
       const pqCount = pqBars.length || 48;
-      const fsCount = fsBars.length || 0;
       const levelsPQ = [];
-      const levelsFS = [];
+      const levelsRing = [];
 
       if (hasGraph && playing) {
         analyser.getByteFrequencyData(beatData);
@@ -1003,10 +1193,11 @@
           const v = ((beatData[idx] || 0) * 0.7 + (beatData[idx2] || 0) * 0.3) / 255;
           levelsPQ.push(v);
         }
-        for (let i = 0; i < fsCount; i++) {
-          const idx = Math.floor((i / Math.max(1, fsCount)) * len);
-          levelsFS.push((beatData[Math.min(len - 1, idx)] || 0) / 255);
+        for (let i = 0; i < ringBars.length; i++) {
+          const idx = Math.floor(((i % 64) / 64) * len);
+          levelsRing.push((beatData[Math.min(len - 1, idx)] || 0) / 255);
         }
+
       } else {
         const t = performance.now() / 1000;
         for (let i = 0; i < pqCount; i++) {
@@ -1014,14 +1205,15 @@
           const pulse = playing ? (0.20 * (0.5 + 0.5 * Math.sin(t * 2.8 + i * 0.18))) : 0.04 * (0.5 + 0.5 * Math.sin(t * 0.9 + i * 0.12));
           levelsPQ.push(Math.max(0.04, Math.min(1, base + pulse)));
         }
-        for (let i = 0; i < fsCount; i++) {
-          const base = 0.18 + 0.10 * Math.sin(t * 1.6 + i * 0.35);
-          const pulse = playing ? (0.18 * (0.5 + 0.5 * Math.sin(t * 2.4 + i * 0.22))) : 0;
-          levelsFS.push(Math.max(0.06, Math.min(1, base + pulse)));
+        for (let i = 0; i < ringBars.length; i++) {
+          const base = 0.18 + 0.10 * Math.sin(t * 1.6 + (i % 64) * 0.35);
+          const pulse = playing ? (0.18 * (0.5 + 0.5 * Math.sin(t * 2.4 + (i % 64) * 0.22))) : 0;
+          levelsRing.push(Math.max(0.06, Math.min(1, base + pulse)));
         }
+
       }
 
-      // Quadrant bars (Now Playing) - pulse outward from the arc
+      // Quadrant bars (fullscreen poster)
       if (pqBars.length) {
         const baseR = 214;
         for (let i = 0; i < pqBars.length; i++) {
@@ -1036,16 +1228,16 @@
           pqBars[i].style.opacity = String(0.35 + level * 0.70);
         }
       }
-
-      // Fullscreen ring bars
-      for (let i = 0; i < fsBars.length; i++) {
-        const level = levelsFS[i] || 0;
+      // side panel / legacy ring bars
+      for (let i = 0; i < ringBars.length; i++) {
+        const level = levelsRing[i] || 0;
         const h = 4 + level * 18;
-        const y = 110 - 108 - h;
-        fsBars[i].setAttribute('height', h.toFixed(2));
-        fsBars[i].setAttribute('y', y.toFixed(2));
-        fsBars[i].style.opacity = String(0.35 + level * 0.65);
+        ringBars[i].setAttribute('height', h.toFixed(2));
+        ringBars[i].setAttribute('y', (110 - 108 - h).toFixed(2));
+        ringBars[i].style.opacity = String(0.35 + level * 0.65);
       }
+
+
     };
     tick();
   }
@@ -1149,6 +1341,21 @@
     dom.emptyImportBtn.addEventListener('click', () => dom.fileInput.click());
     dom.fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
     dom.coverInput.addEventListener('change', handleCoverChange);
+    if (dom.autoFetchCoversToggle) {
+      dom.autoFetchCoversToggle.checked = getAutoFetchCoversPref();
+      dom.autoFetchCoversToggle.addEventListener('change', () => {
+        setAutoFetchCoversPref(dom.autoFetchCoversToggle.checked);
+        showToast(dom.autoFetchCoversToggle.checked ? 'Auto-fetch covers enabled.' : 'Auto-fetch covers disabled.');
+      });
+    }
+    if (dom.fetchMissingCoversBtn) {
+      dom.fetchMissingCoversBtn.addEventListener('click', async () => {
+        if (dom.fetchMissingCoversBtn.disabled) return;
+        dom.fetchMissingCoversBtn.disabled = true;
+        try { await fetchMissingCoversForLibrary({ silent: false }); }
+        finally { dom.fetchMissingCoversBtn.disabled = false; }
+      });
+    }
 
     dom.heroPlayBtn.addEventListener('click', async () => {
       ensureAudioGraph();

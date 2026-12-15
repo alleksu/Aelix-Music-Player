@@ -310,6 +310,24 @@ const Library = (() => {
     return track;
   }
 
+  function getAlbumTracks(album, artist) {
+    const a = album || 'Unknown Album';
+    const ar = artist || 'Unknown Artist';
+    return tracks.filter((t) => (t.album || 'Unknown Album') === a && (t.artist || 'Unknown Artist') === ar);
+  }
+
+  async function updateAlbumCover(album, artist, pictureBlob, options = {}) {
+    const onlyMissing = !!options.onlyMissing;
+    const targets = getAlbumTracks(album, artist).filter((t) => !onlyMissing || !t.pictureBlob);
+    if (!targets.length) return [];
+    for (const t of targets) {
+      t.pictureBlob = pictureBlob || null;
+      await Storage.updateTrackMeta(t.id, { pictureBlob: t.pictureBlob });
+    }
+    emit();
+    return targets;
+  }
+
   function formatTime(seconds) {
     if (!isFinite(seconds) || seconds < 0) return '0:00';
     const s = Math.floor(seconds);
@@ -343,6 +361,8 @@ const Library = (() => {
     getRecent,
     markPlayed,
     updateTrackCover,
+    updateAlbumCover,
+    getAlbumTracks,
     formatTime,
     getAlbums
   };

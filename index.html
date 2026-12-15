@@ -195,7 +195,14 @@
                 <p class="eyebrow">Browse</p>
                 <h2>Your library</h2>
               </div>
-              <p class="track-count" id="library-count">0 tracks</p>
+              <div class="library-actions">
+                <label class="toggle-label" title="When enabled, Aelix tries to fetch missing covers online after import">
+                  <input type="checkbox" id="auto-fetch-covers-toggle">
+                  <span>Auto-fetch covers</span>
+                </label>
+                <button class="btn-secondary small-btn" id="fetch-missing-covers-btn" type="button">Fetch missing covers</button>
+                <p class="track-count" id="library-count">0 tracks</p>
+              </div>
             </div>
             <div class="album-grid" id="album-grid"></div>
             <div class="empty-state small" id="library-empty">
@@ -293,28 +300,19 @@
               <img id="np-art-img" alt="" />
               <div class="glass-sheen" aria-hidden="true"></div>
             </div>
-          </div>
-          <div class="poster-quad" id="poster-quad" aria-hidden="true">
-            <div class="poster-quad-glow" id="poster-quad-glow"></div>
-            <div class="poster-quad-art" id="poster-quad-art">
-              <img id="poster-quad-img" alt="" />
-              <div class="poster-quad-placeholder">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
-              </div>
+            <div class="poster-ring" aria-hidden="true">
+              <svg class="poster-ring-svg" viewBox="0 0 220 220">
+                <defs>
+                  <filter id="ring-glow">
+                    <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <circle class="poster-ring-track" cx="110" cy="110" r="102"/>
+                <circle class="poster-ring-progress" id="poster-progress" cx="110" cy="110" r="102"/>
+                <g class="poster-ring-beats" id="poster-beats"></g>
+              </svg>
             </div>
-            <svg class="poster-quad-svg" id="poster-quad-svg" viewBox="0 0 500 500">
-              <defs>
-                <filter id="pq-glow" x="-10%" y="-10%" width="130%" height="130%">
-                  <feGaussianBlur stdDeviation="3" result="blur"/>
-                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-              </defs>
-              <circle class="pq-track" id="pq-track" cx="250" cy="250" r="188"/>
-              <circle class="pq-progress" id="pq-progress" cx="250" cy="250" r="188"/>
-              <circle class="pq-seek-hit" id="pq-seek-hit" cx="250" cy="250" r="188"/>
-              <circle class="pq-handle" id="pq-handle" cx="250" cy="438" r="6.5"/>
-              <g class="pq-bars" id="pq-bars"></g>
-            </svg>
           </div>
         </div>
         <div class="np-meta">
@@ -441,6 +439,28 @@
                       <circle cx="58" cy="298" r="2.5" fill="#d8d8de"/>
                     </svg>
                   </div>
+                </div>
+                <div class="fs-poster-stage" id="fs-poster-stage" aria-hidden="true">
+                  <div class="fs-poster-glow" id="poster-quad-glow"></div>
+                  <div class="poster-quad-art" id="poster-quad-art">
+                    <img id="poster-quad-img" alt="" />
+                    <div class="poster-quad-placeholder">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
+                    </div>
+                  </div>
+                  <svg class="poster-quad-svg" id="poster-quad-svg" viewBox="0 0 500 500">
+                    <defs>
+                      <filter id="pq-glow" x="-10%" y="-10%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                      </filter>
+                    </defs>
+                    <circle class="pq-track" id="pq-track" cx="250" cy="250" r="188"/>
+                    <circle class="pq-progress" id="pq-progress" cx="250" cy="250" r="188"/>
+                    <circle class="pq-seek-hit" id="pq-seek-hit" cx="250" cy="250" r="188"/>
+                    <circle class="pq-handle" id="pq-handle" cx="250" cy="438" r="6.5"/>
+                    <g class="pq-bars" id="pq-bars"></g>
+                  </svg>
                 </div>
                 <div class="fs-art" id="fs-art">
                   <div class="fs-placeholder">
