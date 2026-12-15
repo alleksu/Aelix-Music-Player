@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Aura Music - an offline-first personal music player.">
-  <title>Aura Music</title>
+  <meta name="description" content="Aelix Music - an offline-first personal music player.">
+  <title>Aelix Music</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
           <span></span><span></span><span></span>
         </div>
         <div class="brand-text">
-          <span class="brand-name">Aura</span>
+          <span class="brand-name">Aelix</span>
           <span class="brand-sub">Music</span>
         </div>
       </div>
@@ -89,7 +89,7 @@
           <div class="hero">
             <div class="hero-copy">
               <p class="eyebrow">Your personal space</p>
-              <h1>Feel the <span class="accent">aura</span> of every track.</h1>
+              <h1>Feel the <span class="accent">aelix</span> of every track.</h1>
               <p class="hero-sub">Import your music, build playlists, and listen offline in a calm, artwork-focused player.</p>
               <div class="hero-actions">
                 <button class="btn-primary" id="hero-import-btn">Import music</button>
@@ -293,19 +293,28 @@
               <img id="np-art-img" alt="" />
               <div class="glass-sheen" aria-hidden="true"></div>
             </div>
-            <div class="poster-ring" aria-hidden="true">
-              <svg class="poster-ring-svg" viewBox="0 0 220 220">
-                <defs>
-                  <filter id="ring-glow">
-                    <feGaussianBlur stdDeviation="2.5" result="blur"/>
-                    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                  </filter>
-                </defs>
-                <circle class="poster-ring-track" cx="110" cy="110" r="102"/>
-                <circle class="poster-ring-progress" id="poster-progress" cx="110" cy="110" r="102"/>
-                <g class="poster-ring-beats" id="poster-beats"></g>
-              </svg>
+          </div>
+          <div class="poster-quad" id="poster-quad" aria-hidden="true">
+            <div class="poster-quad-glow" id="poster-quad-glow"></div>
+            <div class="poster-quad-art" id="poster-quad-art">
+              <img id="poster-quad-img" alt="" />
+              <div class="poster-quad-placeholder">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
+              </div>
             </div>
+            <svg class="poster-quad-svg" id="poster-quad-svg" viewBox="0 0 500 500">
+              <defs>
+                <filter id="pq-glow" x="-10%" y="-10%" width="130%" height="130%">
+                  <feGaussianBlur stdDeviation="3" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <circle class="pq-track" id="pq-track" cx="250" cy="250" r="188"/>
+              <circle class="pq-progress" id="pq-progress" cx="250" cy="250" r="188"/>
+              <circle class="pq-seek-hit" id="pq-seek-hit" cx="250" cy="250" r="188"/>
+              <circle class="pq-handle" id="pq-handle" cx="250" cy="438" r="6.5"/>
+              <g class="pq-bars" id="pq-bars"></g>
+            </svg>
           </div>
         </div>
         <div class="np-meta">
@@ -385,7 +394,7 @@
     <div class="fs-bg" id="fs-bg"></div>
     <div class="fs-inner">
       <div class="fs-top">
-        <p class="fs-brand">Aura Music</p>
+        <p class="fs-brand">Aelix Music</p>
         <div class="fs-top-actions">
           <button class="icon-btn" id="fs-close" aria-label="Close full screen" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6 6.4 5z" fill="currentColor"/></svg></button>
         </div>

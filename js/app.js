@@ -61,9 +61,16 @@
     nowPill: $('now-pill'),
     nowPillText: $('now-pill-text'),
     uiModeBtns: qsa('.ui-mode-btn[data-ui-mode]'),
-    posterProgress: $('poster-progress'),
-    posterBeats: $('poster-beats'),
-    posterRingSvg: qs('.poster-ring-svg'),
+    posterQuad: $('poster-quad'),
+    posterQuadGlow: $('poster-quad-glow'),
+    posterQuadArt: $('poster-quad-art'),
+    posterQuadImg: $('poster-quad-img'),
+    posterQuadSvg: $('poster-quad-svg'),
+    posterQuadProgress: $('pq-progress'),
+    posterQuadTrack: $('pq-track'),
+    posterQuadSeekHit: $('pq-seek-hit'),
+    posterQuadHandle: $('pq-handle'),
+    posterQuadBars: $('pq-bars'),
     fullscreenBtn: $('fullscreen-btn'),
     fullscreenIcon: $('fullscreen-icon'),
     fullscreenPlayer: $('fullscreen-player'),
@@ -123,6 +130,13 @@
   let beatData = null;
   let beatAnimId = null;
   const RING_CIRCUMFERENCE = 2 * Math.PI * 102;
+  const PQ_R = 188;
+  const PQ_CIRC = 2 * Math.PI * PQ_R;
+  const PQ_ARC = PQ_CIRC * 0.25;
+  const PQ_START = PQ_CIRC * 0.25; // 90deg(bottom) -> 180deg(left) visible quadrant
+  let pqBars = [];
+  let pqDragging = false;
+  let pqColor = {r:169,g:154,b:245};
   let fsVinylActive = 'a';
   let fsVinylCurrentUrl = '';
 
@@ -136,13 +150,13 @@
 
   function loadUiMode() {
     try {
-      const m = localStorage.getItem('aura_ui_mode');
+      const m = localStorage.getItem('aelix_ui_mode');
       if (m === 'classic' || m === 'glass' || m === 'vinyl' || m === 'poster') uiMode = m;
     } catch (e) { /* ignore */ }
   }
 
   function saveUiMode() {
-    try { localStorage.setItem('aura_ui_mode', uiMode); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('aelix_ui_mode', uiMode); } catch (e) { /* ignore */ }
   }
 
   function applyUiMode() {
@@ -156,14 +170,17 @@
       dom.fullscreenPlayer.classList.toggle('immersive', uiMode === 'classic' || uiMode === 'glass');
       dom.fullscreenPlayer.classList.toggle('immersive-vinyl', uiMode === 'vinyl');
     }
+    const panel = document.querySelector('.now-playing-panel');
+    if (panel) panel.classList.toggle('poster-mode', uiMode === 'poster');
     dom.uiModeBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.uiMode === uiMode));
     if (uiMode === 'poster') {
-      renderBeatBars(dom.posterBeats);
+      renderPosterBars();
       renderBeatBars(dom.fsPosterBeats);
       startBeatLoop();
     } else {
       stopBeatLoop();
     }
+    updatePosterProgress((Player.getState().duration ? (Player.getState().currentTime/Player.getState().duration) : 0));
     syncVinylSpin();
   }
 
@@ -582,12 +599,34 @@
     if (incoming.complete && incoming.naturalWidth) commit();
   }
 
-  function applyVinylGlow(url) {
-    if (!dom.fsVinylGlow) return;
-    if (!url) { dom.fsVinylGlow.style.setProperty('--vinyl-glow', 'rgba(130,110,255,0.45)'); return; }
+  function setPosterQuadImage(url) {
+    if (dom.posterQuadImg) {
+      if (url) {
+        dom.posterQuadImg.src = url;
+        dom.posterQuadImg.style.display = 'block';
+        if (dom.posterQuadArt) dom.posterQuadArt.classList.add('has-image');
+      } else {
+        dom.posterQuadImg.removeAttribute('src');
+        dom.posterQuadImg.style.display = 'none';
+        if (dom.posterQuadArt) dom.posterQuadArt.classList.remove('has-image');
+      }
+    }
+  }
+
+  function applyAccentFromArt(url) {
+    const panel = document.querySelector('.now-playing-panel');
+    const setColor = (r,g,b) => {
+      pqColor = {r,g,b};
+      if (panel) {
+        panel.style.setProperty('--pq-r', String(r));
+        panel.style.setProperty('--pq-g', String(g));
+        panel.style.setProperty('--pq-b', String(b));
+      }
+      if (dom.fsVinylGlow) dom.fsVinylGlow.style.setProperty('--vinyl-glow', `rgba(${r},${g},${b},0.65)`);
+    };
+    if (!url) { setColor(169,154,245); return; }
     try {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
       img.onload = () => {
         try {
           const c = document.createElement('canvas');
@@ -598,11 +637,23 @@
           let r=0,g=0,b=0,n=0;
           for (let i=0;i<d.length;i+=16){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; }
           r=Math.round(r/n); g=Math.round(g/n); b=Math.round(b/n);
-          dom.fsVinylGlow.style.setProperty('--vinyl-glow', `rgba(${r},${g},${b},0.65)`);
-        } catch(e) { /* ignore */ }
+          // boost saturation/brightness a bit for glow
+          const max = Math.max(r,g,b,1), min = Math.min(r,g,b);
+          const l = (max+min)/2/255;
+          const boost = l < 0.35 ? 1.35 : 1.0;
+          r = Math.min(255, Math.round(r*boost + 20));
+          g = Math.min(255, Math.round(g*boost + 15));
+          b = Math.min(255, Math.round(b*boost + 30));
+          setColor(r,g,b);
+        } catch(e) { setColor(169,154,245); }
       };
+      img.onerror = () => setColor(169,154,245);
       img.src = url;
-    } catch(e) { /* ignore */ }
+    } catch(e) { setColor(169,154,245); }
+  }
+
+  function applyVinylGlow(url) {
+    applyAccentFromArt(url);
   }
 
   function updateArtwork(track) {
@@ -624,6 +675,7 @@
       }
       setFsVinylImage(url);
       applyVinylGlow(url);
+      setPosterQuadImage(url);
     } else {
       dom.playerArtImg.removeAttribute('src');
       dom.npArtImg.removeAttribute('src');
@@ -636,6 +688,7 @@
       }
       setFsVinylImage('');
       applyVinylGlow('');
+      setPosterQuadImage('');
     }
   }
 
@@ -678,8 +731,25 @@
   function updatePosterProgress(ratio) {
     const r = Math.max(0, Math.min(1, ratio || 0));
     const offset = String(RING_CIRCUMFERENCE * (1 - r));
-    if (dom.posterProgress) dom.posterProgress.style.strokeDashoffset = offset;
+    // legacy fullscreen ring
     if (dom.fsPosterProgress) dom.fsPosterProgress.style.strokeDashoffset = offset;
+    // quadrant poster (bottom-left arc: 90deg -> 180deg), centered at container top-right corner
+    if (dom.posterQuadTrack) {
+      dom.posterQuadTrack.style.strokeDasharray = PQ_ARC + ' ' + PQ_CIRC;
+      dom.posterQuadTrack.style.strokeDashoffset = String(-PQ_START);
+    }
+    if (dom.posterQuadProgress) {
+      dom.posterQuadProgress.style.strokeDasharray = (PQ_ARC * r) + ' ' + PQ_CIRC;
+      dom.posterQuadProgress.style.strokeDashoffset = String(-PQ_START);
+    }
+    if (dom.posterQuadHandle) {
+      const a = (Math.PI / 2) + (Math.PI / 2) * r; // 90deg -> 180deg
+      const cx = 250 + PQ_R * Math.cos(a);
+      const cy = 250 + PQ_R * Math.sin(a);
+      dom.posterQuadHandle.setAttribute('cx', cx.toFixed(2));
+      dom.posterQuadHandle.setAttribute('cy', cy.toFixed(2));
+      dom.posterQuadHandle.style.opacity = (Player.getState().duration > 0) ? '1' : '0.35';
+    }
   }
 
   function updateVolume(state) {
@@ -889,44 +959,102 @@
     container.dataset.ready = '1';
   }
 
+  function renderPosterBars() {
+    if (!dom.posterQuadBars || dom.posterQuadBars.dataset.ready) return;
+    const count = 48;
+    const cx = 250, cy = 250, radius = 214; // outside the progress ring (r=188)
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const t = count === 1 ? 0 : i / (count - 1);
+      const angle = t * 90; // 0..90deg rotation maps the down-point to 90deg(down)..180deg(left)
+      html += `<rect class="pq-bar" data-i="${i}" x="${cx - 2}" y="${(cy + radius).toFixed(2)}" width="4" height="10" rx="2" ry="2" transform="rotate(${angle.toFixed(2)} ${cx} ${cy})" />`;
+    }
+    dom.posterQuadBars.innerHTML = html;
+    dom.posterQuadBars.dataset.ready = '1';
+    pqBars = Array.from(dom.posterQuadBars.querySelectorAll('.pq-bar'));
+  }
+
   function startBeatLoop() {
     if (beatAnimId) return;
-    renderBeatBars(dom.posterBeats);
+    if (uiMode !== 'poster') return;
+    ensureAudioGraph();
+    renderPosterBars();
     renderBeatBars(dom.fsPosterBeats);
-    const barSets = [dom.posterBeats, dom.fsPosterBeats].filter(Boolean).map((c) => Array.from(c.children));
-    const cx = 110, cy = 110, radius = 108;
-    const baseLen = (barSets[0] && barSets[0].length) || 64;
-    const step = Math.max(1, Math.floor(((beatData ? beatData.length : 64)) / Math.max(1, baseLen)));
+    const fsBars = qsa('.poster-beat-bar', dom.fsPosterBeats);
+    beatAnimId = 1;
+
     const tick = () => {
-      beatAnimId = null;
-      if (uiMode !== 'poster') { return; }
-      const playing = Player.getState().playing;
-      if (!playing) {
-        barSets.forEach((bars) => bars.forEach((b) => { const h = 4; b.setAttribute('height', String(h)); b.setAttribute('y', String(cy - radius - h)); b.style.opacity = '0.25'; }));
-        return;
-      }
-      const values = [];
-      if (analyser && beatData) {
-        analyser.getByteFrequencyData(beatData);
-        for (let i = 0; i < baseLen; i++) values.push(beatData[Math.min(beatData.length - 1, i * step)] / 255);
-      } else {
-        const t = Date.now() / 180;
-        for (let i = 0; i < baseLen; i++) values.push((Math.sin(t + i * 0.35) + 1) / 2);
-      }
-      barSets.forEach((bars) => bars.forEach((bar, i) => {
-        const v = values[i] || 0;
-        const h = analyser && beatData ? (4 + v * 18) : (4 + v * 10);
-        bar.setAttribute('height', h.toFixed(2));
-        bar.setAttribute('y', (cy - radius - h).toFixed(2));
-        bar.style.opacity = String(analyser && beatData ? (0.35 + v * 0.65) : (0.35 + v * 0.4));
-      }));
+      if (uiMode !== 'poster') { stopBeatLoop(); return; }
       beatAnimId = requestAnimationFrame(tick);
+      const playing = Player.getState().playing;
+      const hasGraph = !!(analyser && beatData && audioCtx);
+      const pqCount = pqBars.length || 48;
+      const fsCount = fsBars.length || 0;
+      const levelsPQ = [];
+      const levelsFS = [];
+
+      if (hasGraph && playing) {
+        analyser.getByteFrequencyData(beatData);
+        const len = beatData.length;
+        for (let i = 0; i < pqCount; i++) {
+          const t = i / Math.max(1, pqCount - 1);
+          const idx = Math.min(len - 1, Math.floor(Math.pow(t, 1.6) * (len * 0.78)));
+          const idx2 = Math.min(len - 1, idx + 1);
+          const v = ((beatData[idx] || 0) * 0.7 + (beatData[idx2] || 0) * 0.3) / 255;
+          levelsPQ.push(v);
+        }
+        for (let i = 0; i < fsCount; i++) {
+          const idx = Math.floor((i / Math.max(1, fsCount)) * len);
+          levelsFS.push((beatData[Math.min(len - 1, idx)] || 0) / 255);
+        }
+      } else {
+        const t = performance.now() / 1000;
+        for (let i = 0; i < pqCount; i++) {
+          const base = 0.12 + 0.08 * Math.sin(t * 1.4 + i * 0.26);
+          const pulse = playing ? (0.20 * (0.5 + 0.5 * Math.sin(t * 2.8 + i * 0.18))) : 0.04 * (0.5 + 0.5 * Math.sin(t * 0.9 + i * 0.12));
+          levelsPQ.push(Math.max(0.04, Math.min(1, base + pulse)));
+        }
+        for (let i = 0; i < fsCount; i++) {
+          const base = 0.18 + 0.10 * Math.sin(t * 1.6 + i * 0.35);
+          const pulse = playing ? (0.18 * (0.5 + 0.5 * Math.sin(t * 2.4 + i * 0.22))) : 0;
+          levelsFS.push(Math.max(0.06, Math.min(1, base + pulse)));
+        }
+      }
+
+      // Quadrant bars (Now Playing) - pulse outward from the arc
+      if (pqBars.length) {
+        const baseR = 214;
+        for (let i = 0; i < pqBars.length; i++) {
+          const level = levelsPQ[i] || 0;
+          const h = 6 + level * 28;
+          pqBars[i].setAttribute('height', h.toFixed(2));
+          pqBars[i].setAttribute('y', (250 + baseR).toFixed(2));
+          const w = 3.2 + level * 1.2;
+          pqBars[i].setAttribute('width', w.toFixed(2));
+          pqBars[i].setAttribute('x', (250 - w / 2).toFixed(2));
+          pqBars[i].setAttribute('rx', (w / 2).toFixed(2));
+          pqBars[i].style.opacity = String(0.35 + level * 0.70);
+        }
+      }
+
+      // Fullscreen ring bars
+      for (let i = 0; i < fsBars.length; i++) {
+        const level = levelsFS[i] || 0;
+        const h = 4 + level * 18;
+        const y = 110 - 108 - h;
+        fsBars[i].setAttribute('height', h.toFixed(2));
+        fsBars[i].setAttribute('y', y.toFixed(2));
+        fsBars[i].style.opacity = String(0.35 + level * 0.65);
+      }
     };
-    beatAnimId = requestAnimationFrame(tick);
+    tick();
   }
 
   function stopBeatLoop() {
-    if (beatAnimId) { cancelAnimationFrame(beatAnimId); beatAnimId = null; }
+    if (beatAnimId) {
+      cancelAnimationFrame(beatAnimId);
+      beatAnimId = null;
+    }
   }
 
   function handlePosterSeek(e) {
@@ -943,6 +1071,26 @@
     if (angle < 0) angle += Math.PI * 2;
     const ratio = angle / (Math.PI * 2);
     Player.seekByRatio(ratio);
+  }
+
+  function seekFromPosterQuad(clientX, clientY) {
+    if (!dom.posterQuadSvg) return;
+    const rect = dom.posterQuadSvg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const x = clientX - cx;
+    const y = clientY - cy;
+    let deg = Math.atan2(y, x) * 180 / Math.PI; // 0=right,90=down,180=left,-90=up
+    if (deg < 0) deg += 360;
+    let ratio;
+    if (deg >= 90 && deg <= 180) {
+      ratio = (deg - 90) / 90;
+    } else if (deg > 180 && deg <= 270) {
+      ratio = 1;
+    } else {
+      ratio = 0; // 270..360 or 0..90 -> clamp to start
+    }
+    Player.seekByRatio(Math.max(0, Math.min(1, ratio)));
   }
 
   function openFullscreen() {
@@ -1083,6 +1231,23 @@
     }
     if (dom.fsRingSvg) {
       dom.fsRingSvg.addEventListener('click', handlePosterSeek);
+    }
+    if (dom.posterQuadSeekHit) {
+      const onMove = (e) => { if (!pqDragging) return; seekFromPosterQuad(e.clientX, e.clientY); };
+      const onUp = () => {
+        if (!pqDragging) return;
+        pqDragging = false;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      dom.posterQuadSeekHit.addEventListener('pointerdown', (e) => {
+        if (uiMode !== 'poster') return;
+        pqDragging = true;
+        seekFromPosterQuad(e.clientX, e.clientY);
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        e.preventDefault();
+      });
     }
 
     dom.newPlaylistBtn.addEventListener('click', () => {

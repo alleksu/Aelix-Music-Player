@@ -1,9 +1,9 @@
 const Storage = (() => {
-  const DB_NAME = 'aura-music-db';
+  const DB_NAME = 'aelix-music-db';
   const DB_VERSION = 1;
   const TRACK_STORE = 'tracks';
-  const PREFS_KEY = 'aura_prefs';
-  const STATE_KEY = 'aura_state';
+  const PREFS_KEY = 'aelix_prefs';
+  const STATE_KEY = 'aelix_state';
   let dbPromise = null;
 
   function openDB() {

@@ -493,24 +493,25 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
 }
 
 /* Liquid glass mode */
+.np-art-wrap.ui-mode-glass .np-art-shell { padding: 2px; }
 .np-art-wrap.ui-mode-glass .np-art {
-  border-radius: 28px;
-  background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
-  border: 1px solid rgba(255,255,255,0.28);
-  box-shadow: 0 18px 50px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -20px 40px rgba(169,154,245,0.10);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-radius: 30px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05) 40%, rgba(120,110,170,0.10));
+  border: 1px solid rgba(255,255,255,0.32);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.40), 0 0 0 1px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -30px 60px rgba(130,110,210,0.12);
+  backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
 }
-.np-art-wrap.ui-mode-glass .np-art img { filter: saturate(1.05) contrast(1.02) brightness(0.96); transform: scale(1.02); }
+.np-art-wrap.ui-mode-glass .np-art img { filter: saturate(1.08) contrast(1.03) brightness(0.94); transform: scale(1.03); }
 .np-art-wrap.ui-mode-glass .np-art::before {
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.0) 35%, rgba(0,0,0,0.0) 65%, rgba(0,0,0,0.18));
+  background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.02) 32%, rgba(0,0,0,0.0) 60%, rgba(0,0,0,0.22) 100%);
 }
 .np-art-wrap.ui-mode-glass .np-art::after {
-  content: ""; position: absolute; width: 60%; height: 34%; top: 6%; left: 8%; z-index: 4; pointer-events: none;
-  background: radial-gradient(ellipse at top left, rgba(255,255,255,0.55), rgba(255,255,255,0.0) 70%);
-  filter: blur(2px);
+  content: ""; position: absolute; width: 65%; height: 38%; top: 5%; left: 7%; z-index: 4; pointer-events: none;
+  background: radial-gradient(ellipse at top left, rgba(255,255,255,0.70), rgba(255,255,255,0.05) 60%, rgba(255,255,255,0.0) 72%);
+  filter: blur(1px);
 }
-.np-art-wrap.ui-mode-glass .glass-sheen { opacity: 1; }
+.np-art-wrap.ui-mode-glass .glass-sheen { opacity: 0.9; mix-blend-mode: screen; }
 
 /* Vinyl mode */
 .np-art-wrap.ui-mode-vinyl .np-art-shell { padding: 8px; }
@@ -538,16 +539,55 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
 }
 @keyframes vinylSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-/* Poster circle mode */
-.np-art-wrap.ui-mode-poster .np-art-shell { padding: 18px; }
-.np-art-wrap.ui-mode-poster .np-art {
-  border-radius: 50%; z-index: 2;
-  box-shadow: 0 14px 40px rgba(0,0,0,0.45);
-  border: 4px solid #18181d;
+/* Poster quadrant mode (Now Playing) */
+.now-playing-panel.poster-mode {
+  overflow: hidden;
+  padding-top: 150px;
+  min-height: 420px;
+  background:
+    radial-gradient(ellipse 120% 90% at 100% 0%, rgba(var(--pq-r,169), var(--pq-g,154), var(--pq-b,245), 0.22), transparent 60%),
+    var(--panel);
 }
-.np-art-wrap.ui-mode-poster .np-art img { transform: scale(1.01); }
+.now-playing-panel.poster-mode .np-head { position: relative; z-index: 5; }
+.now-playing-panel.poster-mode .np-meta,
+.now-playing-panel.poster-mode .like-btn.large { position: relative; z-index: 5; }
+.np-art-wrap.ui-mode-poster .np-art-shell { display: none; }
+.poster-quad { display: none; }
+.np-art-wrap.ui-mode-poster .poster-quad {
+  display: block; position: absolute; top: 0; right: 0; width: 320px; height: 320px; pointer-events: none; z-index: 1;
+}
+.poster-quad-glow {
+  position: absolute; top: -40px; right: -40px; width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(circle at 70% 30%, rgba(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245),0.55), rgba(0,0,0,0) 70%);
+  filter: blur(28px); opacity: 0.9; transition: background 600ms ease;
+}
+.poster-quad-art {
+  position: absolute; top: -170px; right: -170px; width: 340px; height: 340px; border-radius: 50%;
+  overflow: hidden; z-index: 2; background: #2a2640;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.45);
+}
+.poster-quad-art img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%;
+}
+.poster-quad-art.has-image .poster-quad-placeholder { display: none; }
+.poster-quad-placeholder {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9a94b8;
+  background: radial-gradient(circle at 35% 35%, #4a3f7a, #2a2442);
+}
+.poster-quad-placeholder svg { width: 64px; height: 64px; margin-left: -40px; margin-top: 40px; opacity: 0.9; }
+.poster-quad-svg {
+  position: absolute; top: -250px; right: -250px; width: 500px; height: 500px; z-index: 3;
+  overflow: visible; pointer-events: none;
+}
+.pq-track { fill: none; stroke: rgba(255,255,255,0.10); stroke-width: 3; stroke-linecap: round; }
+.pq-progress { fill: none; stroke: rgb(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245)); stroke-width: 4; stroke-linecap: round; filter: url(#pq-glow); transition: stroke-dashoffset 120ms linear, stroke 400ms ease; }
+.pq-seek-hit { fill: none; stroke: transparent; stroke-width: 18; cursor: pointer; pointer-events: stroke; }
+.pq-handle { fill: #fff; stroke: rgb(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245)); stroke-width: 2.5; filter: url(#pq-glow); pointer-events: none; }
+.pq-bar { fill: rgba(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245),0.85); }
+
+/* Keep old poster ring styles for fullscreen only */
 .poster-ring { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 220ms ease; }
-.np-art-wrap.ui-mode-poster .poster-ring { opacity: 1; pointer-events: auto; }
+.fs-art-frame.ui-mode-poster .poster-ring { opacity: 1; pointer-events: auto; }
 .poster-ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .poster-ring-track { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 5; }
 .poster-ring-progress {
@@ -557,7 +597,7 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
 }
 .poster-ring-seek { cursor: pointer; }
 .poster-beat-bar { fill: rgba(169,154,245,0.75); transform-origin: 110px 110px; }
-.np-art-wrap.ui-mode-poster .poster-ring-svg { cursor: pointer; }
+.fs-art-frame.ui-mode-poster .poster-ring-svg { cursor: pointer; }
 
 @media (max-width: 1280px) {
   .ui-mode-switch { flex-wrap: wrap; }

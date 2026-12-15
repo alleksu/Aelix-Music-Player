@@ -1,6 +1,6 @@
-# Aura Music
+# Aelix Music
 
-Aura Music is an offline-first browser music player for locally imported audio files. It uses a dark, artwork-focused interface with a persistent player, library management, playlists, and local persistence.
+Aelix Music is an offline-first browser music player for locally imported audio files. It uses a dark, artwork-focused interface with a persistent player, library management, playlists, and local persistence.
 
 ## Features
 
