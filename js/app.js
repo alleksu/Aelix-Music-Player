@@ -15,11 +15,15 @@
     fileInput: $('file-input'),
     coverInput: $('cover-input'),
     trackListBody: $('track-list-body'),
+    tracksBody: $('tracks-body'),
+    tracksCount: $('tracks-count'),
+    tracksEmpty: $('tracks-empty'),
     searchResultsBody: $('search-results-body'),
     favoritesBody: $('favorites-body'),
     playlistBody: $('playlist-body'),
     recentGrid: $('recent-grid'),
     albumGrid: $('album-grid'),
+    emptyLibrary: $('empty-library'),
     libraryEmpty: $('library-empty'),
     autoFetchCoversToggle: $('auto-fetch-covers-toggle'),
     fetchMissingCoversBtn: $('fetch-missing-covers-btn'),
@@ -29,6 +33,7 @@
     libraryCount: $('library-count'),
     favoritesCount: $('favorites-count'),
     searchSummary: $('search-summary'),
+    searchEmpty: $('search-empty'),
     queueList: $('queue-list'),
     queueEmpty: $('queue-empty'),
     queueCount: $('queue-count'),
@@ -216,6 +221,7 @@
       dom.searchInput.focus({ preventScroll: true });
       renderSearch();
     }
+    if (view === 'tracks') renderTracks();
     if (view === 'library') renderAlbums();
     if (view === 'favorites') renderFavorites();
     if (view === 'playlist') renderPlaylistView();
@@ -427,6 +433,19 @@
     }
 
     renderRecent();
+  }
+
+  function renderTracks() {
+    const tracks = Library.getTracks();
+    dom.tracksCount.textContent = `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`;
+    if (!tracks.length) {
+      dom.tracksBody.innerHTML = '';
+      dom.tracksEmpty.classList.add('show');
+      return;
+    }
+    dom.tracksEmpty.classList.remove('show');
+    dom.tracksBody.innerHTML = tracks.map((t, i) => trackRowMarkup(t, i + 1, 'library')).join('');
+    bindTrackRowEvents(dom.tracksBody, () => Library.getTracks().map((t) => t.id));
   }
 
   function renderRecent() {
@@ -902,6 +921,7 @@
     renderPlaylistsSidebar();
     renderHome();
     if (currentView === 'search') renderSearch();
+    if (currentView === 'tracks') renderTracks();
     if (currentView === 'library') renderAlbums();
     if (currentView === 'favorites') renderFavorites();
     if (currentView === 'playlist') renderPlaylistView();
@@ -1574,6 +1594,7 @@
       updateNowPlaying(state);
       if (currentView === 'favorites') renderFavorites();
       if (currentView === 'playlist') renderPlaylistView();
+      if (currentView === 'tracks') renderTracks();
       if (currentView === 'home') renderHome();
       if (currentView === 'search') renderSearch();
     });
@@ -1600,6 +1621,7 @@
 
   function renderCurrentViewTracks() {
     if (currentView === 'home') renderHome();
+    else if (currentView === 'tracks') renderTracks();
     else if (currentView === 'search') renderSearch();
     else if (currentView === 'favorites') renderFavorites();
     else if (currentView === 'playlist') renderPlaylistView();
