@@ -134,6 +134,9 @@
   let pendingCoverTarget = null; // {type:'track', id} | {type:'album', album, artist}
   let toastTimer = null;
   let currentArtUrl = null;
+  let lastArtTrackId = null;
+  let lastArtBlob = null;
+  let hasArtState = false;
   const rowArtUrls = new Map();
   let uiMode = 'classic';
   let audioCtx = null;
@@ -735,6 +738,12 @@
   }
 
   function updateArtwork(track) {
+    const blob = (track && track.pictureBlob) ? track.pictureBlob : null;
+    const trackId = track ? track.id : null;
+    if (hasArtState && trackId === lastArtTrackId && blob === lastArtBlob) return;
+    hasArtState = true;
+    lastArtTrackId = trackId;
+    lastArtBlob = blob;
     if (currentArtUrl) {
       URL.revokeObjectURL(currentArtUrl);
       currentArtUrl = null;
