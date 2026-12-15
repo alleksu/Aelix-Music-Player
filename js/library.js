@@ -160,15 +160,12 @@ const Library = (() => {
       if (frame.length < 4) return null;
       const encoding = frame[0];
       let i = 1;
-      // MIME type (latin1, null-terminated)
       let mime = '';
       while (i < frame.length && frame[i] !== 0) { mime += String.fromCharCode(frame[i]); i++; }
-      i++; // skip null
+      i++;
       if (i >= frame.length) return null;
-      i++; // picture type
-      // description (encoded, null-terminated)
+      i++;
       if (encoding === 1 || encoding === 2) {
-        // UTF-16: terminated by double null
         while (i + 1 < frame.length && !(frame[i] === 0 && frame[i + 1] === 0)) i += 2;
         i += 2;
       } else {
@@ -180,6 +177,96 @@ const Library = (() => {
       if (!data.length) return null;
       const type = mime || 'image/jpeg';
       return new Blob([data], { type });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function atomType(view, offset) {
+    return String.fromCharCode(
+      view.getUint8(offset + 4),
+      view.getUint8(offset + 5),
+      view.getUint8(offset + 6),
+      view.getUint8(offset + 7)
+    );
+  }
+
+  function atomInfo(view, offset, end) {
+    if (offset + 8 > end) return null;
+    let size = view.getUint32(offset, false);
+    let header = 8;
+    if (size === 1) {
+      if (offset + 16 > end) return null;
+      const hi = view.getUint32(offset + 8, false);
+      const lo = view.getUint32(offset + 12, false);
+      size = hi * 4294967296 + lo;
+      header = 16;
+    } else if (size === 0) {
+      size = end - offset;
+    }
+    if (size < header || offset + size > end) return null;
+    return { size, header, type: atomType(view, offset) };
+  }
+
+  function findAtom(view, start, end, type) {
+    let offset = start;
+    while (offset + 8 <= end) {
+      const info = atomInfo(view, offset, end);
+      if (!info) break;
+      if (info.type === type) return { offset, size: info.size, header: info.header, end: offset + info.size };
+      offset += info.size;
+    }
+    return null;
+  }
+
+  function decodeMP4Text(payload, dataType) {
+    if (!payload || !payload.length) return '';
+    try {
+      if (dataType === 2) return decodeUTF16(payload);
+      return new TextDecoder('utf-8').decode(payload).replace(/\0/g, '').trim();
+    } catch (e) {
+      return decodeLatin1(payload);
+    }
+  }
+
+  function parseMP4(buffer) {
+    try {
+      const view = new DataView(buffer);
+      const end = view.byteLength;
+      const moov = findAtom(view, 0, end, 'moov');
+      if (!moov) return null;
+      const udta = findAtom(view, moov.offset + moov.header, moov.end, 'udta');
+      if (!udta) return null;
+      const meta = findAtom(view, udta.offset + udta.header, udta.end, 'meta');
+      if (!meta) return null;
+      const ilst = findAtom(view, meta.offset + meta.header + 4, meta.end, 'ilst');
+      if (!ilst) return null;
+
+      const out = { title: '', artist: '', album: '', picture: null };
+      let off = ilst.offset + ilst.header;
+      while (off + 8 <= ilst.end) {
+        const info = atomInfo(view, off, ilst.end);
+        if (!info) break;
+        const itemEnd = off + info.size;
+        const dataAtom = findAtom(view, off + info.header, itemEnd, 'data');
+        if (dataAtom && dataAtom.end > dataAtom.offset + dataAtom.header + 8) {
+          const dataType = view.getUint32(dataAtom.offset + dataAtom.header, false) & 0x00ffffff;
+          const payloadStart = dataAtom.offset + dataAtom.header + 8;
+          const payloadLen = dataAtom.end - payloadStart;
+          if (payloadLen > 0) {
+            const payload = new Uint8Array(buffer, payloadStart, payloadLen);
+            if (info.type === '\xA9nam') out.title = out.title || decodeMP4Text(payload, dataType);
+            else if (info.type === '\xA9ART') out.artist = out.artist || decodeMP4Text(payload, dataType);
+            else if (info.type === '\xA9alb') out.album = out.album || decodeMP4Text(payload, dataType);
+            else if (info.type === 'covr' && !out.picture) {
+              const mime = dataType === 14 ? 'image/png' : (dataType === 27 ? 'image/bmp' : 'image/jpeg');
+              out.picture = new Blob([payload], { type: mime });
+            }
+          }
+        }
+        off = itemEnd;
+      }
+      return out;
     } catch (e) {
       return null;
     }
@@ -232,7 +319,19 @@ const Library = (() => {
       }
       try {
         const buffer = await readAsArrayBuffer(file);
-        const parsed = parseID3(buffer) || {};
+        let parsed = parseID3(buffer) || {};
+        const looksMp4 = /\.(m4a|m4b|mp4|aac)$/i.test(file.name) || /audio\/mp4|audio\/x-m4a|audio\/aac|audio\/m4a/i.test(file.type || '');
+        if (looksMp4 || (!parsed.title && !parsed.artist && !parsed.album && !parsed.picture)) {
+          const mp4 = parseMP4(buffer);
+          if (mp4) {
+            parsed = {
+              title: parsed.title || mp4.title || '',
+              artist: parsed.artist || mp4.artist || '',
+              album: parsed.album || mp4.album || '',
+              picture: parsed.picture || mp4.picture || null
+            };
+          }
+        }
         const fallback = parseName(file.name);
         const duration = await readAudioDuration(file);
         const track = {
