@@ -449,15 +449,12 @@
                     </div>
                   </div>
                   <svg class="poster-quad-svg" id="poster-quad-svg" viewBox="0 0 500 500">
-                    <defs>
-                      <filter id="pq-glow" x="-10%" y="-10%" width="140%" height="140%">
-                        <feGaussianBlur stdDeviation="3.5" result="blur"/>
-                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                      </filter>
-                    </defs>
                     <circle class="pq-track" id="pq-track" cx="250" cy="250" r="188"/>
+                    <circle class="pq-progress-glow" id="pq-progress-glow" cx="250" cy="250" r="188"/>
+                    <circle class="pq-progress-halo" id="pq-progress-halo" cx="250" cy="250" r="188"/>
                     <circle class="pq-progress" id="pq-progress" cx="250" cy="250" r="188"/>
                     <circle class="pq-seek-hit" id="pq-seek-hit" cx="250" cy="250" r="188"/>
+                    <circle class="pq-handle-halo" id="pq-handle-halo" cx="250" cy="438" r="17"/>
                     <circle class="pq-handle" id="pq-handle" cx="250" cy="438" r="6.5"/>
                     <g class="pq-bars" id="pq-bars"></g>
                   </svg>

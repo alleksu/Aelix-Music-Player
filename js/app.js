@@ -70,9 +70,12 @@
     posterQuadImg: $('poster-quad-img'),
     posterQuadSvg: $('poster-quad-svg'),
     posterQuadProgress: $('pq-progress'),
+    posterQuadProgressGlow: $('pq-progress-glow'),
+    posterQuadProgressHalo: $('pq-progress-halo'),
     posterQuadTrack: $('pq-track'),
     posterQuadSeekHit: $('pq-seek-hit'),
     posterQuadHandle: $('pq-handle'),
+    posterQuadHandleHalo: $('pq-handle-halo'),
     posterQuadBars: $('pq-bars'),
     fullscreenBtn: $('fullscreen-btn'),
     fullscreenIcon: $('fullscreen-icon'),
@@ -322,7 +325,6 @@
         </td>
       </tr>`;
   }
-
   function bindTrackRowEvents(container, getContextTrackIds) {
     qsa('.track-row', container).forEach((row) => {
       row.addEventListener('click', (e) => {
@@ -795,9 +797,20 @@
       dom.posterQuadTrack.style.strokeDasharray = PQ_ARC + ' ' + PQ_CIRC;
       dom.posterQuadTrack.style.strokeDashoffset = String(-PQ_START);
     }
+    const arcDash = (PQ_ARC * r) + ' ' + PQ_CIRC;
     if (dom.posterQuadProgress) {
-      dom.posterQuadProgress.style.strokeDasharray = (PQ_ARC * r) + ' ' + PQ_CIRC;
+      dom.posterQuadProgress.style.strokeDasharray = arcDash;
       dom.posterQuadProgress.style.strokeDashoffset = String(-PQ_START);
+    }
+    if (dom.posterQuadProgressGlow) {
+      dom.posterQuadProgressGlow.style.strokeDasharray = arcDash;
+      dom.posterQuadProgressGlow.style.strokeDashoffset = String(-PQ_START);
+      dom.posterQuadProgressGlow.style.opacity = r > 0.001 ? '0.10' : '0';
+    }
+    if (dom.posterQuadProgressHalo) {
+      dom.posterQuadProgressHalo.style.strokeDasharray = arcDash;
+      dom.posterQuadProgressHalo.style.strokeDashoffset = String(-PQ_START);
+      dom.posterQuadProgressHalo.style.opacity = r > 0.001 ? '0.22' : '0';
     }
     if (dom.posterQuadHandle) {
       const a = (Math.PI / 2) + (Math.PI / 2) * r; // 90deg -> 180deg
@@ -806,6 +819,11 @@
       dom.posterQuadHandle.setAttribute('cx', cx.toFixed(2));
       dom.posterQuadHandle.setAttribute('cy', cy.toFixed(2));
       dom.posterQuadHandle.style.opacity = (Player.getState().duration > 0) ? '1' : '0.35';
+      if (dom.posterQuadHandleHalo) {
+        dom.posterQuadHandleHalo.setAttribute('cx', cx.toFixed(2));
+        dom.posterQuadHandleHalo.setAttribute('cy', cy.toFixed(2));
+        dom.posterQuadHandleHalo.style.opacity = (Player.getState().duration > 0) ? '0.22' : '0.08';
+      }
     }
   }
 

@@ -631,9 +631,13 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
   z-index: 3; overflow: visible; pointer-events: none;
 }
 .pq-track { fill: none; stroke: rgba(255,255,255,0.10); stroke-width: 2.5; stroke-linecap: round; }
-.pq-progress { fill: none; stroke: rgb(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245)); stroke-width: 4.5; stroke-linecap: round; filter: url(#pq-glow); transition: stroke-dashoffset 120ms linear, stroke 400ms ease; }
+.pq-progress { fill: none; stroke: rgb(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245)); stroke-width: 4.5; stroke-linecap: round; transition: stroke-dashoffset 120ms linear, stroke 400ms ease; }
+.pq-progress-glow, .pq-progress-halo { fill: none; stroke: rgb(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245)); stroke-linecap: round; pointer-events: none; transition: stroke 400ms ease; }
+.pq-progress-glow { stroke-width: 22; opacity: 0.10; }
+.pq-progress-halo { stroke-width: 10; opacity: 0.22; }
 .pq-seek-hit { fill: none; stroke: transparent; stroke-width: 22; cursor: pointer; pointer-events: stroke; }
-.pq-handle { fill: #fff; stroke: rgb(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245)); stroke-width: 2.5; filter: url(#pq-glow); pointer-events: none; }
+.pq-handle { fill: #fff; stroke: rgb(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245)); stroke-width: 2.5; pointer-events: none; }
+.pq-handle-halo { fill: rgb(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245)); opacity: 0.22; pointer-events: none; transition: fill 400ms ease; }
 .pq-bar { fill: rgba(var(--pq-r,169),var(--pq-g,154),var(--pq-b,245),0.85); }
 
 /* legacy ring (unused) */
@@ -803,6 +807,7 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
   display: block; position: absolute; inset: 0; overflow: visible; pointer-events: none; z-index: 2;
 }
 .fs-art-frame.ui-mode-vinyl .fs-art { display: none !important; }
+.fullscreen-player.immersive-vinyl .fs-bg { filter: blur(30px) saturate(1.0) brightness(0.22); }
 .fullscreen-player.immersive-vinyl .fs-inner { max-width: none; padding: 0; margin: 0; width: 100%; }
 .fullscreen-player.immersive-vinyl .fs-top {
   position: absolute; top: 0; left: 0; right: 0; padding: 22px 28px; z-index: 10;
@@ -832,6 +837,7 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
   right: -18%; bottom: -32%; border-radius: 50%;
   background: radial-gradient(circle at 40% 40%, var(--vinyl-glow, rgba(130,110,255,0.55)), rgba(0,0,0,0.0) 68%);
   filter: blur(40px); opacity: 0.85; transition: background 600ms ease;
+  transform: translateZ(0); will-change: filter;
 }
 .fs-vinyl-disc {
   position: absolute; width: min(105vw, 130vh); height: min(105vw, 130vh);
@@ -843,6 +849,8 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
   display: flex; align-items: center; justify-content: center;
   animation: vinylSpin 7s linear infinite; animation-play-state: paused;
   will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 .fs-vinyl-stage.is-playing .fs-vinyl-disc { animation-play-state: running; }
 .fs-vinyl-grooves {
@@ -851,8 +859,8 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
     repeating-radial-gradient(circle at 50% 50%,
       rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px,
       rgba(0,0,0,0.0) 1px, rgba(0,0,0,0.0) 5px);
-  mask: radial-gradient(circle at 50% 50%, transparent 0 22.5%, #000 23%, #000 99%, transparent 100%);
   opacity: 0.9;
+  pointer-events: none;
 }
 .fs-vinyl-label {
   position: absolute; width: 45%; height: 45%; border-radius: 50%; overflow: hidden; z-index: 3;
@@ -861,6 +869,7 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
 .fs-vinyl-img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
   opacity: 0; transition: opacity 500ms ease; display: block;
+  will-change: opacity; backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
 .fs-vinyl-img.is-active { opacity: 1; }
 .fs-vinyl-placeholder {
@@ -877,9 +886,9 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
   position: absolute; inset: 0; border-radius: 50%; z-index: 5; pointer-events: none;
   background:
     conic-gradient(from 20deg,
-      rgba(255,255,255,0.0) 0deg, rgba(255,255,255,0.10) 25deg, rgba(255,255,255,0.0) 60deg,
-      rgba(255,255,255,0.0) 180deg, rgba(255,255,255,0.08) 210deg, rgba(255,255,255,0.0) 250deg, rgba(255,255,255,0.0) 360deg);
-  mix-blend-mode: screen; opacity: 0.7;
+      rgba(255,255,255,0.0) 0deg, rgba(255,255,255,0.11) 25deg, rgba(255,255,255,0.0) 60deg,
+      rgba(255,255,255,0.0) 180deg, rgba(255,255,255,0.09) 210deg, rgba(255,255,255,0.0) 250deg, rgba(255,255,255,0.0) 360deg);
+  opacity: 0.7;
 }
 
 /* Tonearm */
