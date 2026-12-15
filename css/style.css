@@ -673,9 +673,7 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
   position: relative; z-index: 2; width: 100%; padding: 32px 40px 40px; pointer-events: auto; max-width: 980px;
 }
 .fullscreen-player.immersive .fs-art-frame.ui-mode-classic .fs-overlay-content,
-.fullscreen-player.immersive .fs-art-frame.ui-mode-glass .fs-overlay-content {
-  padding: 40px 56px 48px; max-width: 980px;
-}
+.fullscreen-player.immersive .fs-art-frame.ui-mode-glass .fs-overlay-content { padding: 40px 56px 48px; max-width: 980px; }
 .fs-art-frame.ui-mode-classic .fs-meta,
 .fs-art-frame.ui-mode-glass .fs-meta { margin: 0 0 20px 0; text-align: left; max-width: none; }
 .fs-art-frame.ui-mode-classic .fs-meta h2,
@@ -701,7 +699,7 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
 .fs-art-frame.ui-mode-glass .glass-sheen { opacity: 1; z-index: 3; }
 .fs-art-frame.ui-mode-glass { border: 1px solid rgba(255,255,255,0.18); }
 
-/* Vinyl / Poster: centered layout with controls below */
+/* Vinyl / Poster: base */
 .fs-art-frame.ui-mode-vinyl,
 .fs-art-frame.ui-mode-poster { width: min(44vh, 460px); aspect-ratio: auto; overflow: visible; background: transparent; box-shadow: none; border-radius: 0; }
 .fs-art-frame.ui-mode-vinyl .fs-media,
@@ -714,44 +712,146 @@ input[type="range"]:focus-visible { outline-offset: 6px; }
 .fs-art-frame.ui-mode-poster .fs-meta { margin-top: 22px; text-align: center; }
 .fs-art-frame.ui-mode-vinyl .fs-controls,
 .fs-art-frame.ui-mode-poster .fs-controls { width: min(680px, 100%); margin: 20px auto 0; }
-.fs-art-frame.ui-mode-vinyl .np-art-shell { padding: 10px; }
-.fs-art-frame.ui-mode-vinyl .fs-art {
-  border-radius: 50%; border: 10px solid #141418;
-  box-shadow: 0 16px 40px rgba(0,0,0,0.45), 0 0 0 2px #2f2f3a, 0 0 0 3px #111114;
-  background:
-    radial-gradient(circle at 50% 50%, transparent 0 30%, rgba(0,0,0,0.12) 30.5%, transparent 31%),
-    radial-gradient(circle at 50% 50%, transparent 0 42%, rgba(0,0,0,0.10) 42.5%, transparent 43%),
-    radial-gradient(circle at 50% 50%, transparent 0 54%, rgba(0,0,0,0.10) 54.5%, transparent 55%),
-    radial-gradient(circle at 50% 50%, #2b2645 0 24%, #1a1a22 24.5%, #1a1a22 100%);
-  animation: vinylSpin 8s linear infinite; animation-play-state: paused;
+
+/* Fullscreen VINYL: oversized quarter-circle anchored bottom-right */
+.fs-vinyl-stage { display: none; }
+.fs-art-frame.ui-mode-vinyl .fs-vinyl-stage {
+  display: block; position: absolute; inset: 0; overflow: visible; pointer-events: none; z-index: 2;
 }
-.fs-art-frame.ui-mode-vinyl .fs-art.is-playing { animation-play-state: running; }
-.fs-art-frame.ui-mode-vinyl .fs-art img { width: 46%; height: 46%; inset: 27%; border-radius: 50%; object-fit: cover; border: 4px solid #1a1a20; box-shadow: 0 0 0 2px rgba(255,255,255,0.08); position: absolute; display: none; }
-.fs-art-frame.ui-mode-vinyl .fs-art.has-image img { display: block; }
-.fs-art-frame.ui-mode-vinyl .fs-art .fs-placeholder { width: 46%; height: 46%; border-radius: 50%; background: #2a2640; position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; }
-.fs-art-frame.ui-mode-vinyl .fs-art::after { content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #d8d2f5; z-index: 5; box-shadow: 0 0 0 4px #141418; }
+.fs-art-frame.ui-mode-vinyl .fs-art { display: none !important; }
+.fullscreen-player.immersive-vinyl .fs-inner { max-width: none; padding: 0; margin: 0; width: 100%; }
+.fullscreen-player.immersive-vinyl .fs-top {
+  position: absolute; top: 0; left: 0; right: 0; padding: 22px 28px; z-index: 10;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.40), rgba(0,0,0,0.0));
+}
+.fullscreen-player.immersive-vinyl .fs-main { padding: 0; height: 100%; width: 100%; display: block; }
+.fullscreen-player.immersive-vinyl .fs-art-stage { height: 100%; width: 100%; display: block; }
+.fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; overflow: hidden;
+}
+.fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-media { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .np-art-shell { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; padding: 0; }
+.fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-overlay {
+  position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: flex-start; z-index: 8; pointer-events: none;
+}
+.fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-overlay-content {
+  pointer-events: auto; padding: 110px 56px 40px; max-width: 640px;
+}
+.fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-meta { margin: 0 0 26px 0; text-align: left; }
+.fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-meta h2 { font-size: clamp(34px, 4.8vw, 60px); text-shadow: 0 6px 24px rgba(0,0,0,0.45); }
+.fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-meta p { font-size: 18px; color: rgba(245,245,247,0.82); }
+.fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-controls { width: min(620px, 100%); margin: 0; }
+
+/* The disc: oversized, anchored to bottom-right corner => only a 90deg quarter visible */
+.fs-vinyl-glow {
+  position: absolute; width: min(110vw, 135vh); height: min(110vw, 135vh);
+  right: -18%; bottom: -32%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, var(--vinyl-glow, rgba(130,110,255,0.55)), rgba(0,0,0,0.0) 68%);
+  filter: blur(40px); opacity: 0.85; transition: background 600ms ease;
+}
+.fs-vinyl-disc {
+  position: absolute; width: min(105vw, 130vh); height: min(105vw, 130vh);
+  right: -16%; bottom: -38%; border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #1a1a1f 0 22%, transparent 22.5%),
+    repeating-radial-gradient(circle at 50% 50%, #141418 0 2px, #1e1e24 2px 4px);
+  box-shadow: 0 30px 120px rgba(0,0,0,0.65), inset 0 0 0 2px rgba(255,255,255,0.04), inset 0 0 80px rgba(0,0,0,0.8);
+  display: flex; align-items: center; justify-content: center;
+  animation: vinylSpin 7s linear infinite; animation-play-state: paused;
+  will-change: transform;
+}
+.fs-vinyl-stage.is-playing .fs-vinyl-disc { animation-play-state: running; }
+.fs-vinyl-grooves {
+  position: absolute; inset: 3%; border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%,
+      rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px,
+      rgba(0,0,0,0.0) 1px, rgba(0,0,0,0.0) 5px);
+  mask: radial-gradient(circle at 50% 50%, transparent 0 22.5%, #000 23%, #000 99%, transparent 100%);
+  opacity: 0.9;
+}
+.fs-vinyl-label {
+  position: absolute; width: 45%; height: 45%; border-radius: 50%; overflow: hidden; z-index: 3;
+  background: #2a2640; box-shadow: 0 0 0 6px #141418, 0 0 0 8px rgba(255,255,255,0.06), 0 10px 30px rgba(0,0,0,0.5);
+}
+.fs-vinyl-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+  opacity: 0; transition: opacity 500ms ease; display: block;
+}
+.fs-vinyl-img.is-active { opacity: 1; }
+.fs-vinyl-placeholder {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9a94b8;
+  background: radial-gradient(circle at 35% 30%, #4a3f7a, #2a2442);
+}
+.fs-vinyl-placeholder svg { width: 22%; height: 22%; opacity: 0.9; }
+.fs-vinyl-label.has-image .fs-vinyl-placeholder { opacity: 0; }
+.fs-vinyl-spindle {
+  position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #e6e0d6; z-index: 6;
+  box-shadow: 0 0 0 5px #141418, 0 2px 6px rgba(0,0,0,0.6);
+}
+.fs-vinyl-sheen {
+  position: absolute; inset: 0; border-radius: 50%; z-index: 5; pointer-events: none;
+  background:
+    conic-gradient(from 20deg,
+      rgba(255,255,255,0.0) 0deg, rgba(255,255,255,0.10) 25deg, rgba(255,255,255,0.0) 60deg,
+      rgba(255,255,255,0.0) 180deg, rgba(255,255,255,0.08) 210deg, rgba(255,255,255,0.0) 250deg, rgba(255,255,255,0.0) 360deg);
+  mix-blend-mode: screen; opacity: 0.7;
+}
+
+/* Tonearm */
+.fs-tonearm {
+  position: absolute; right: 6%; top: 2%; width: min(26vw, 340px); height: auto; z-index: 9;
+  transform-origin: 77% 14%; transform: rotate(-28deg);
+  transition: transform 900ms cubic-bezier(0.22, 0.8, 0.2, 1);
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,0.55));
+}
+.fs-vinyl-stage.is-playing .fs-tonearm { transform: rotate(8deg); }
+.fs-tonearm svg { width: 100%; height: auto; display: block; }
+
+/* Poster mode */
+.fs-art-frame.ui-mode-poster { width: min(44vh, 460px); aspect-ratio: auto; overflow: visible; background: transparent; box-shadow: none; border-radius: 0; }
+.fs-art-frame.ui-mode-poster .fs-media { position: relative; width: 100%; aspect-ratio: 1; }
+.fs-art-frame.ui-mode-poster .fs-overlay { position: static; display: block; }
+.fs-art-frame.ui-mode-poster .fs-overlay-content { padding: 0; }
+.fs-art-frame.ui-mode-poster .fs-meta { margin-top: 22px; text-align: center; }
+.fs-art-frame.ui-mode-poster .fs-controls { width: min(680px, 100%); margin: 20px auto 0; }
 .fs-art-frame.ui-mode-poster .np-art-shell { padding: 18px; }
-.fs-art-frame.ui-mode-poster .fs-art { border-radius: 50%; z-index: 2; box-shadow: 0 14px 40px rgba(0,0,0,0.45); border: 4px solid #18181d; }
+.fs-art-frame.ui-mode-poster .fs-art { border-radius: 50%; z-index: 2; box-shadow: 0 14px 40px rgba(0,0,0,0.45); border: 4px solid #18181d; display: flex !important; }
 .fs-art-frame .poster-ring { opacity: 0; pointer-events: none; }
 .fs-art-frame.ui-mode-poster .poster-ring { opacity: 1; pointer-events: auto; }
 
+/* small/old vinyl (now-playing panel) - keep existing look via np styles; fs vinyl uses stage */
+.fs-art-frame.ui-mode-vinyl .np-art-shell { padding: 10px; }
+
+@media (max-width: 900px) {
+  .fs-vinyl-disc { width: 130vw; height: 130vw; right: -30%; bottom: -28%; }
+  .fs-vinyl-glow { width: 140vw; height: 140vw; right: -35%; bottom: -24%; }
+  .fs-tonearm { width: min(38vw, 260px); right: -2%; top: 4%; }
+  .fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-overlay-content { padding: 96px 24px 28px; max-width: 520px; }
+}
 @media (max-width: 720px) {
   .fs-inner { padding: 18px 16px 26px; }
   .fs-main { padding: 10px 0 0; }
-  .fullscreen-player.immersive .fs-top { padding: 16px 18px; }
+  .fullscreen-player.immersive .fs-top,
+  .fullscreen-player.immersive-vinyl .fs-top { padding: 16px 18px; }
   .fullscreen-player.immersive .fs-art-frame.ui-mode-classic .fs-overlay-content,
   .fullscreen-player.immersive .fs-art-frame.ui-mode-glass .fs-overlay-content { padding: 24px 20px 28px; }
-  .fs-art-frame.ui-mode-vinyl,
   .fs-art-frame.ui-mode-poster { width: min(82vw, 400px); }
   .fs-meta p { font-size: 14px; }
   .fs-controls { gap: 14px; }
+  .fs-vinyl-disc { width: 150vw; height: 150vw; right: -40%; bottom: -22%; }
+  .fs-vinyl-glow { width: 160vw; height: 160vw; right: -45%; bottom: -18%; }
+  .fs-tonearm { width: 44vw; right: -8%; top: 8%; }
+  .fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-overlay-content { padding: 88px 20px 24px; max-width: none; }
+  .fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-meta h2 { font-size: clamp(28px, 8vw, 44px); }
 }
 @media (max-height: 760px) {
   .fullscreen-player.immersive .fs-art-frame.ui-mode-classic .fs-overlay-content,
   .fullscreen-player.immersive .fs-art-frame.ui-mode-glass .fs-overlay-content { padding: 24px 28px 28px; }
-  .fs-art-frame.ui-mode-vinyl,
   .fs-art-frame.ui-mode-poster { width: min(34vh, 360px); }
   .fs-art-frame.ui-mode-classic .fs-meta h2,
   .fs-art-frame.ui-mode-glass .fs-meta h2 { font-size: clamp(26px, 4vw, 40px); }
   .fs-controls { gap: 12px; }
+  .fs-vinyl-disc { width: min(120vw, 140vh); height: min(120vw, 140vh); bottom: -42%; }
+  .fullscreen-player.immersive-vinyl .fs-art-frame.ui-mode-vinyl .fs-overlay-content { padding: 84px 32px 20px; }
 }

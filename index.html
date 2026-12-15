@@ -395,8 +395,48 @@
           <div class="fs-art-frame ui-mode-classic" id="fs-art-frame">
             <div class="fs-media">
               <div class="np-art-shell">
-                <div class="fs-art np-art" id="fs-art">
-                  <div class="np-art-placeholder fs-placeholder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg></div>
+                <div class="fs-vinyl-stage" id="fs-vinyl-stage" aria-hidden="true">
+                  <div class="fs-vinyl-glow" id="fs-vinyl-glow"></div>
+                  <div class="fs-vinyl-disc" id="fs-vinyl-disc">
+                    <div class="fs-vinyl-grooves"></div>
+                    <div class="fs-vinyl-label">
+                      <img id="fs-vinyl-img-a" class="fs-vinyl-img is-active" alt="" />
+                      <img id="fs-vinyl-img-b" class="fs-vinyl-img" alt="" />
+                      <div class="fs-vinyl-placeholder">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
+                      </div>
+                    </div>
+                    <div class="fs-vinyl-spindle"></div>
+                    <div class="fs-vinyl-sheen"></div>
+                  </div>
+                  <div class="fs-tonearm" id="fs-tonearm">
+                    <svg viewBox="0 0 220 340" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="tonearmMetal" x1="0" x2="1">
+                          <stop offset="0%" stop-color="#d7d7de"/>
+                          <stop offset="45%" stop-color="#8f8f99"/>
+                          <stop offset="100%" stop-color="#e6e6ec"/>
+                        </linearGradient>
+                        <linearGradient id="tonearmMetal2" x1="0" x2="0" y1="0" y2="1">
+                          <stop offset="0%" stop-color="#f2f2f6"/>
+                          <stop offset="100%" stop-color="#8a8a94"/>
+                        </linearGradient>
+                      </defs>
+                      <circle cx="170" cy="48" r="26" fill="url(#tonearmMetal2)" stroke="#6e6e78" stroke-width="2"/>
+                      <circle cx="170" cy="48" r="10" fill="#3a3a42" stroke="#a8a8b2" stroke-width="2"/>
+                      <rect x="160" y="58" width="20" height="18" rx="4" fill="#8a8a94"/>
+                      <path d="M168 74 C162 120, 126 150, 112 186 C102 212, 84 246, 64 286" fill="none" stroke="url(#tonearmMetal)" stroke-width="9" stroke-linecap="round"/>
+                      <path d="M168 74 C162 120, 126 150, 112 186 C102 212, 84 246, 64 286" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2.2" stroke-linecap="round"/>
+                      <ellipse cx="66" cy="292" rx="14" ry="9" fill="#b8b8c2" stroke="#7a7a84" stroke-width="2"/>
+                      <rect x="42" y="292" width="30" height="12" rx="3" fill="#5a5a64"/>
+                      <circle cx="58" cy="298" r="2.5" fill="#d8d8de"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="fs-art" id="fs-art">
+                  <div class="fs-placeholder">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/></svg>
+                  </div>
                   <img id="fs-art-img" alt="" />
                   <div class="glass-sheen" aria-hidden="true"></div>
                 </div>

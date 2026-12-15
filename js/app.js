@@ -87,6 +87,13 @@
     fsRingSvg: $('fs-ring-svg'),
     fsPosterProgress: $('fs-poster-progress'),
     fsPosterBeats: $('fs-poster-beats'),
+    fsVinylStage: $('fs-vinyl-stage'),
+    fsVinylGlow: $('fs-vinyl-glow'),
+    fsVinylDisc: $('fs-vinyl-disc'),
+    fsVinylImgA: $('fs-vinyl-img-a'),
+    fsVinylImgB: $('fs-vinyl-img-b'),
+    fsTonearm: $('fs-tonearm'),
+    fsVinylLabel: qs('.fs-vinyl-label'),
     playlistList: $('playlist-list'),
     newPlaylistBtn: $('new-playlist-btn'),
     playlistModal: $('playlist-modal'),
@@ -116,6 +123,8 @@
   let beatData = null;
   let beatAnimId = null;
   const RING_CIRCUMFERENCE = 2 * Math.PI * 102;
+  let fsVinylActive = 'a';
+  let fsVinylCurrentUrl = '';
 
 
   function showToast(message) {
@@ -145,6 +154,7 @@
     }
     if (dom.fullscreenPlayer) {
       dom.fullscreenPlayer.classList.toggle('immersive', uiMode === 'classic' || uiMode === 'glass');
+      dom.fullscreenPlayer.classList.toggle('immersive-vinyl', uiMode === 'vinyl');
     }
     dom.uiModeBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.uiMode === uiMode));
     if (uiMode === 'poster') {
@@ -161,6 +171,7 @@
     const playing = Player.getState().playing;
     dom.npArt.classList.toggle('is-playing', playing);
     if (dom.fsArt) dom.fsArt.classList.toggle('is-playing', playing);
+    if (dom.fsVinylStage) dom.fsVinylStage.classList.toggle('is-playing', playing);
   }
 
   function escapeHtml(str) {
@@ -537,6 +548,63 @@
     updateArtwork(track);
   }
 
+  function setFsVinylImage(url) {
+    const label = dom.fsVinylLabel || (dom.fsVinylStage && dom.fsVinylStage.querySelector('.fs-vinyl-label'));
+    dom.fsVinylLabel = label;
+    const a = dom.fsVinylImgA;
+    const b = dom.fsVinylImgB;
+    if (!a || !b || !label) return;
+    if (!url) {
+      a.removeAttribute('src'); b.removeAttribute('src');
+      a.classList.add('is-active'); b.classList.remove('is-active');
+      fsVinylActive = 'a'; fsVinylCurrentUrl = '';
+      label.classList.remove('has-image');
+      return;
+    }
+    if (url === fsVinylCurrentUrl) return;
+    const incoming = fsVinylActive === 'a' ? b : a;
+    const outgoing = fsVinylActive === 'a' ? a : b;
+    let done = false;
+    const commit = () => {
+      if (done) return;
+      done = true;
+      incoming.classList.add('is-active');
+      outgoing.classList.remove('is-active');
+      label.classList.add('has-image');
+      fsVinylActive = fsVinylActive === 'a' ? 'b' : 'a';
+      fsVinylCurrentUrl = url;
+      incoming.onload = null;
+      incoming.onerror = null;
+    };
+    incoming.onload = commit;
+    incoming.onerror = () => { if (!done) { label.classList.remove('has-image'); incoming.onerror = null; } };
+    incoming.src = url;
+    if (incoming.complete && incoming.naturalWidth) commit();
+  }
+
+  function applyVinylGlow(url) {
+    if (!dom.fsVinylGlow) return;
+    if (!url) { dom.fsVinylGlow.style.setProperty('--vinyl-glow', 'rgba(130,110,255,0.45)'); return; }
+    try {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 24; c.height = 24;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, 24, 24);
+          const d = ctx.getImageData(0,0,24,24).data;
+          let r=0,g=0,b=0,n=0;
+          for (let i=0;i<d.length;i+=16){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; }
+          r=Math.round(r/n); g=Math.round(g/n); b=Math.round(b/n);
+          dom.fsVinylGlow.style.setProperty('--vinyl-glow', `rgba(${r},${g},${b},0.65)`);
+        } catch(e) { /* ignore */ }
+      };
+      img.src = url;
+    } catch(e) { /* ignore */ }
+  }
+
   function updateArtwork(track) {
     if (currentArtUrl) {
       URL.revokeObjectURL(currentArtUrl);
@@ -554,6 +622,8 @@
         dom.fsArt.classList.add('has-image');
         dom.fsBg.style.backgroundImage = `url("${url}")`;
       }
+      setFsVinylImage(url);
+      applyVinylGlow(url);
     } else {
       dom.playerArtImg.removeAttribute('src');
       dom.npArtImg.removeAttribute('src');
@@ -564,6 +634,8 @@
         dom.fsArt.classList.remove('has-image');
         dom.fsBg.style.backgroundImage = '';
       }
+      setFsVinylImage('');
+      applyVinylGlow('');
     }
   }
 
