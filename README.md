@@ -13,6 +13,17 @@ Aelix Music is an open-source, offline, and personal music player for locally im
 - Persistent storage: library metadata/blobs in IndexedDB, preferences/playlists/favorites in localStorage
 - Responsive layout for desktop and mobile with keyboard-accessible controls
 
+## Tech stack
+
+- **Vanilla JavaScript** — no framework, bundler, or runtime library; the modules in `js/` are loaded as classic scripts
+- **HTML5 Audio** for playback and the **Web Audio API** for visualization
+- **Custom ID3v2 parser** for title/artist/album/artwork, with filename fallback
+- **Canvas API** for artwork handling and rendering
+- **IndexedDB** for audio blobs and library metadata; **localStorage** for preferences, playlists, and favorites
+- **CSS3** with custom properties and a separate responsive stylesheet; no CSS framework or preprocessor
+- **Inter** font via Google Fonts (falls back to system fonts)
+- **Electron 33** + **Electron Builder** for the portable Windows desktop build
+
 ## Run locally
 
 This is a static web app (no backend).
