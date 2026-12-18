@@ -104,3 +104,5 @@ Output goes to `dist/` as `Aelix Music.exe` (portable).
 - Imported music stays on your device (browser storage). Storage is device-specific and may be limited by browser quota.
 - ID3 metadata (title/artist/album/artwork) is read when available; filenames are used as fallback.
 - Only import or distribute audio/artwork you have the rights to use.
+
+&copy; Alex Belongilot. All rights reserved.
